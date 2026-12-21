@@ -5,7 +5,7 @@
   #prioritas.is-prioritas { background:#e5484d; border-color:#c93338; color:#fff; }
   .pasien-rj, .pasien-rj .form-control, .pasien-rj .btn, .pasien-rj label { font-family:'Inter',sans-serif; }
   .pasien-rj .card { border:0; border-radius:20px; box-shadow:0 1px 3px rgba(20,30,60,.06); overflow:hidden; background:#f3f2ec; }
-  .pasien-rj .card-header { background:linear-gradient(120deg,#0a55ff 0%,#2f84ff 55%,#6cb8ff 100%) !important; padding-top:14px; padding-bottom:14px; }
+  .pasien-rj .card-header { background:linear-gradient(120deg,#0a55ff 0%,#2f84ff 55%,#6cb8ff 100%) !important; padding:6px 16px !important; font-size:15px; line-height:1.3; }
   .pasien-rj .card-body { background:#f3f2ec !important; padding:16px !important; }
   .pasien-rj .ibox[style*="#42636b"], .pasien-rj .ibox[style*="#7a7ab4"] { background:#fff !important; border-radius:16px !important; box-shadow:0 1px 3px rgba(20,30,60,.06); padding:10px 0 !important; }
   .pasien-rj .ibox[style*="#42636b"] label, .pasien-rj .ibox[style*="#7a7ab4"] label { color:#6b6f76; }
@@ -18,7 +18,7 @@
   .pasien-rj .form-control:focus { border-color:#2f84ff; box-shadow:0 0 0 3px rgba(47,132,255,.2); }
   .pasien-rj .form-control[readonly] { background:#f6f5f0; }
   .pasien-rj .row, .pasien-rj .form-row { margin-bottom:8px; }
-  .pasien-rj .btn-xs { background:#e3efff; border:0; color:#0a62ff; border-radius:999px; font-weight:600; padding:3px 12px; font-size:12px; white-space:nowrap; line-height:1.5; }
+  .pasien-rj .btn-xs { background:#e3efff; border:0; color:#0a62ff; border-radius:999px; font-weight:600; padding:4px 12px; min-height:28px; font-size:12px; white-space:nowrap; line-height:1.5; }
   .pasien-rj .btn-xs:hover { background:#cfe3ff; color:#0847d6; }
   .pasien-rj .nav-tabs { border-bottom:0; margin-bottom:10px; }
   .pasien-rj .nav-tabs .nav-link { font-weight:500; color:#6b6f76; border:0; border-radius:999px; padding:6px 16px; margin-right:6px; background:transparent; }
@@ -51,3 +51,39 @@
   .modal:not(#ModalLoading) .modal-footer .btn:hover { background:#e0ddd3; }
   .modal:not(#ModalLoading) .modal-footer .btn-primary { background:linear-gradient(120deg,#0a55ff,#4a96ff); color:#fff; box-shadow:0 2px 8px rgba(10,85,255,.3); }
   .modal:not(#ModalLoading) .modal-footer .btn-primary:hover { filter:brightness(1.08); background:linear-gradient(120deg,#0a55ff,#4a96ff); }
+  /* grid di halaman dan perbaikan grid yang keluar dari modal (row tanpa kolom) */
+  .pasien-rj .dx-datagrid { border-radius:12px; overflow:hidden; }
+  .pasien-rj .dx-datagrid-headers { background:#f7f6f1; color:#6b6f76; font-weight:600; }
+  .modal-body .row.mt-10 { margin-left:0; margin-right:0; margin-top:8px; }
+  /* Kasir: panel berlatar gelap/warna-warni jadi kartu putih, teks putih jadi gelap */
+  .pasien-rj [style*="#8898eb"], .pasien-rj [style*="#cbc4cd"], .pasien-rj [style*="#143e4c"], .pasien-rj [style*="#6ea8bb"], .pasien-rj [style*="#88cab4"], .pasien-rj [style*="#589292"], .pasien-rj [style*="#ec91967a"], .pasien-rj [style*="#ca98a0"] { background:#fff !important; border-radius:16px !important; box-shadow:0 1px 3px rgba(20,30,60,.06); margin:0 0 12px !important; padding:12px 8px 6px !important; }
+  .pasien-rj .text-white:not(.card-header) { color:#2b2d30 !important; }
+  .pasien-rj label[style*="color:white"] { color:#6b6f76 !important; }
+  .pasien-rj input[style*="#9093c2"], .pasien-rj input[style*="#93a8c7"], .pasien-rj input[style*="#c599b3"] { background:#f6f5f0 !important; }
+  .pasien-rj .btn:not(.btn-xs) { border-radius:10px; font-weight:600; }
+  .pasien-rj label.checkbox-inline[style*="ed55657a"] { background:#fdeaea !important; color:#b3261e; border-radius:999px; padding:5px 14px !important; font-weight:600; }
+  .pasien-rj .form-inline .row { align-items:center; margin-bottom:0; }
+  .pasien-rj .form-inline label { padding-top:0 !important; margin:0; }
+  .pasien-rj .form-inline input[class*="col-md"] { padding-left:8px; padding-right:8px; }
+  /* Kasir: row di luar card-body punya margin negatif sehingga grid/total terpotong di tepi kartu */
+  .pasien-rj .card > .row { margin-left:0; margin-right:0; }
+  .pasien-rj #datagrid .dx-datagrid, .pasien-rj #datagridbayar .dx-datagrid { box-shadow:0 1px 3px rgba(20,30,60,.08); background:#fff; }
+  .pasien-rj .btn-primary:not(.btn-xs) { background:linear-gradient(120deg,#0a55ff,#4a96ff); border:0; color:#fff; box-shadow:0 2px 8px rgba(10,85,255,.25); }
+  .pasien-rj .btn-primary:not(.btn-xs):hover { filter:brightness(1.08); }
+  /* Daftar Paket: <div class="form-control"> membungkus <input class="form-control"> -> hindari kotak ganda */
+  .pasien-rj div.form-control { height:auto; padding:0; border:0; background:transparent; box-shadow:none; }
+  /* Paket Produk: latar hijau-neon di belakang radio Aktif/Non Aktif */
+  .pasien-rj [style*="rgba(66,254,198"] { background:#e7f6ec !important; border-radius:10px; }
+  /* Farmasi: .ibox-content hanya pembungkus, tanpa latar/padding sendiri (kartu putih di dalamnya sudah cukup) */
+  .pasien-rj .ibox-content { background:transparent !important; border:0 !important; box-shadow:none; padding:0 !important; }
+  .pasien-rj .ibox > .card-header { margin-bottom:6px; }
+  .pasien-rj div[style*="ed55657a"] { background:#fdeaea !important; border-radius:999px; }
+  .pasien-rj div[style*="ed55657a"] label { color:#b3261e; font-weight:600; }
+  /* Farmasi: label sejajar tengah dengan kotak isiannya */
+  .pasien-rj.entry .form-group.row { align-items:center; }
+  .pasien-rj.entry .form-group.row > label { padding-top:0; margin-bottom:0; }
+  /* Farmasi: footer (User/Update, sistem bayar, total) dibuat ringkas */
+  .pasien-rj.entry .panel-body .form-control { height:28px; font-size:12px; padding:0 8px; border-radius:8px; }
+  .pasien-rj.entry .panel-body .row, .pasien-rj.entry .panel-body .form-group.row { margin-bottom:3px; }
+  .pasien-rj.entry .panel-body label { font-size:12px; }
+  .pasien-rj.entry .panel-body [style*="#ca98a0"], .pasien-rj.entry .panel-body [style*="#88cab4"] { padding:8px 6px 2px !important; margin-bottom:6px !important; }

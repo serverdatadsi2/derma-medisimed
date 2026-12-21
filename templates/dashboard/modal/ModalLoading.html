@@ -1,26 +1,59 @@
-<div class="modal fade" id="ModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModal">
-    <div class="modal-dialog" style="width: 400px" role="document">
+<style>
+    #ModalLoading .modal-content { border:0; border-radius:20px; overflow:hidden; background:linear-gradient(135deg,#0a55ff 0%,#2f84ff 60%,#6cb8ff 100%); box-shadow:0 12px 40px rgba(10,50,160,.35); color:#fff; font-family:'Inter',sans-serif; }
+    #ModalLoading .modal-header { border:0; justify-content:center; padding:22px 20px 0; }
+    #ModalLoading .modal-title { color:#fff; font-weight:600; font-size:18px; letter-spacing:.3px; }
+    #ModalLoading .modal-body { padding:12px 28px 28px; text-align:center; }
+    #ModalLoading .ld-ring { width:72px; height:72px; margin:6px auto 4px; border-radius:50%; border:6px solid rgba(255,255,255,.25); border-top-color:#e4f76a; animation:ldspin 1s linear infinite; }
+    #ModalLoading .ld-percent { font-size:52px; font-weight:700; line-height:1.1; margin:6px 0 10px; text-shadow:0 2px 8px rgba(0,0,0,.2); }
+    #ModalLoading .ld-percent small { font-size:24px; font-weight:600; margin-left:2px; }
+    #ModalLoading .ld-track { height:12px; background:rgba(255,255,255,.25); border-radius:999px; overflow:hidden; }
+    #ModalLoading .ld-bar { height:100%; width:100%; border-radius:999px; background:repeating-linear-gradient(45deg,#e4f76a 0 12px,#f2fca0 12px 24px); transform:scaleX(0); transform-origin:left; transition:transform .3s ease; }
+    #ModalLoading #loading_text { margin:14px 0 0; font-size:14px; font-weight:500; color:rgba(255,255,255,.9); }
+    @keyframes ldspin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #ModalLoading .ld-ring { animation:none; } #ModalLoading .ld-bar { transition:none; } }
+</style>
+<div class="modal fade" id="ModalLoading" tabindex="-1" role="dialog" aria-labelledby="loading_title" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="width: 400px" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="loading_title"></h4>
             </div>
             <div class="modal-body">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <div class="lds-roller">
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                        </div>
-                        <h3 id="loading_text"></h3><br>
-                    </div>
-                </div>
+                <div class="ld-ring"></div>
+                <div class="ld-percent"><span id="loading_percent">0</span><small>%</small></div>
+                <div class="ld-track"><div class="ld-bar" id="loading_bar"></div></div>
+                <p id="loading_text"></p>
             </div>
         </div>
     </div>
 </div>
+<script>
+    // Persen: jika pemanggil tidak tahu progres sebenarnya, angka diperkirakan (naik pelan sampai 90%)
+    // lalu otomatis 100% saat modal ditutup. Progres nyata: setLoadingProgress(0..100).
+    // jQuery dimuat setelah konten halaman, jadi pasang event setelah semua script siap
+    window.addEventListener('load', function () {
+        var timer = null, pct = 0, real = false;
+        function render() {
+            $('#loading_percent').text(Math.round(pct));
+            $('#loading_bar').css('transform', 'scaleX(' + pct / 100 + ')');
+        }
+        window.setLoadingProgress = function (n) {
+            real = true;
+            pct = Math.max(0, Math.min(100, n));
+            render();
+        };
+        $(document).on('show.bs.modal', '#ModalLoading', function () {
+            clearInterval(timer);
+            pct = 0; real = false; render();
+            timer = setInterval(function () {
+                if (real) return;
+                pct += (90 - pct) * 0.06; // melambat mendekati 90%
+                render();
+            }, 200);
+        });
+        $(document).on('hide.bs.modal', '#ModalLoading', function () {
+            clearInterval(timer);
+            pct = 100; render();
+        });
+    });
+</script>
