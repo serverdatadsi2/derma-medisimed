@@ -177,6 +177,9 @@ $(document).ready(function () {
     });
     timerDefault(timer, 90);
     setGridRawatJalan($('#tglAwal').val(), $('#tglAkhir').val(), $("input[name='sortBy']:checked").val());
+    $('#cariKunjungan').on('input', function () {
+        $('#gridPasienRJ').dxDataGrid('instance').searchByText(this.value);
+    });
     $('#btnset').click(function () {
         setGridRawatJalan($('#tglAwal').val(), $('#tglAkhir').val(), $("input[name='sortBy']:checked").val());
     });
@@ -731,7 +734,8 @@ function setGridRawatJalan(start, end, sortBy, reset = null) {
             visible: false
         },
         searchPanel: {
-            visible: true
+            visible: false,
+            text: $('#cariKunjungan').val() || ''
         },
         dataSource: urlsetter,
         selection: {
@@ -756,7 +760,7 @@ function setGridRawatJalan(start, end, sortBy, reset = null) {
                 buttons: [{
                     hint: "Panggil",
                     text: "Panggil",
-                    cssClass: "btn btn-primary btn-sm text-white",
+                    cssClass: "btn btn-outline-primary btn-sm kunj-btn",
                     visible(e) {
                         if (e.row.data.STATUS_EMR == 1) {
                             STATUS_EMR = 1
@@ -785,7 +789,7 @@ function setGridRawatJalan(start, end, sortBy, reset = null) {
                 buttons: [{
                     hint: "Panggil",
                     text: "Panggil",
-                    cssClass: "btn btn-danger btn-sm text-white",
+                    cssClass: "btn btn-primary btn-sm kunj-btn",
                     visible(e) {
                         if (e.row.data.STATUS_EMRDR == 1) {
                             STATUS_EMRDR = 1
@@ -832,19 +836,15 @@ function setGridRawatJalan(start, end, sortBy, reset = null) {
             },
             {
                 dataField: "NAMAPASIEN",
-                width: 220,
                 caption: "Nama Pasien"
             },
             {
                 dataField: "FMPKLINIKN",
-                width: 120,
                 caption: "Poli"
             },
 
             {
                 dataField: "FMDDOKTERN",
-                width: 120,
-
                 caption: "Dokter"
             },
             // {
@@ -954,6 +954,7 @@ function TampilDataCPPT(data) {
     }
     kode_antrian = data.KD_ANTRIAN
     NO_TRANSAKSI = $("#noTrans").val();
+    isiBandPasien();
     getDataCPPT(NO_TRANSAKSI)
     KODEASSESMENT = data.KODEASSESMENT;
     if (KODEASSESMENT == '2') {
@@ -2427,33 +2428,49 @@ function setChart(dataUrl) {
     var urlsetter = "/emr_perawat/get-pasien-rj?q=chartPasienRujukanPerawat" + dataUrl;
     $.get(urlsetter,
         function (data) {
-            $('#jumKunjunganPasien').text(data[0].jumlahPasien + ' Orang');
-            //console.log(data);
-            c3.generate({
-                size: {
-                    height: 200,
-                    width: 200
-                },
-                bindto: '#chart',
-                data: {
-                    columns: [
-                        [' Belum di Periksa (' + data[0].jumPasienPerawatBelumDiPeriksa + ' Orang)', data[0].jumPasienPerawatBelumDiPeriksa],
-                        [' Sudah Periksa Perawat (' + data[0].jumPasienPerawat + ' Orang)', data[0].jumPasienPerawat],
-                        [' Sudah Periksa Dokter (' + data[0].jumPasienDokter + ' Orang)', data[0].jumPasienDokter],
-
-                    ],
-                    colors: {
-                        pattern: ["#3498db", "#ff7f0e", "#2ca02c"]
-
-                    },
-                    type: 'pie',
-                    labels: true
-                }
+            var d = data[0] || {};
+            $('#statTotal').text(d.jumlahPasien != null ? d.jumlahPasien : '–');
+            $('#statBelum').text(d.jumPasienPerawatBelumDiPeriksa != null ? d.jumPasienPerawatBelumDiPeriksa : '–');
+            $('#statPerawat').text(d.jumPasienPerawat != null ? d.jumPasienPerawat : '–');
+            $('#statDokter').text(d.jumPasienDokter != null ? d.jumPasienDokter : '–');
+            var total = Number(d.jumlahPasien) || 0;
+            [['#barBelum', d.jumPasienPerawatBelumDiPeriksa], ['#barPerawat', d.jumPasienPerawat], ['#barDokter', d.jumPasienDokter]].forEach(function (b) {
+                var pct = total ? Math.min(100, Math.round((Number(b[1]) || 0) * 100 / total)) : 0;
+                $(b[0]).css('width', pct + '%').closest('.kunj-stat').attr('title', pct + '% dari total kunjungan');
             });
+            //console.log(data);
         });
 
 
 
+}
+
+// band atas: ringkasan pasien terpilih, dibaca dari kotak identitas yang sudah terisi; .text() supaya data tidak dibaca sebagai HTML
+function isiBandPasien() {
+    // nilai kosong dari server bisa datang sebagai teks "None"/"null"; tampilkan "–" (placeholder), dan nilai panjang terbaca utuh lewat tooltip
+    $('.emr-identitas input[readonly], .emr-identitas textarea[readonly]').each(function () {
+        var v = $.trim(this.value || '');
+        if (v === 'None' || v === 'null' || v === 'undefined') this.value = '';
+        this.title = this.value;
+    });
+    // kotak kode/Prolanis/PRB selebar isinya (size dalam karakter; jalan di semua browser)
+    $('.emr-identitas .emr-kode, .emr-identitas .emr-mini').each(function () {
+        this.size = Math.max((this.value || '').length, 1);
+    });
+    var u = [[$('#thn').val(), 'th'], [$('#bln').val(), 'bln'], [$('#hari').val(), 'hr']]
+        .filter(function (x) { return $.trim(x[0] || '') !== ''; })
+        .map(function (x) { return x[0] + ' ' + x[1]; }).join(' ');
+    $('#usiaTeks').text(u || '–');
+    var nama = $.trim($('#namaPasien').val() || '');
+    $('#bandKosong').toggleClass('d-none', !!nama);
+    $('#bandNama, #bandMeta, #bandAlergi').toggleClass('d-none', !nama);
+    if (!nama) return;
+    var usia = $('#thn').val() !== '' ? $('#thn').val() + ' th ' + $('#bln').val() + ' bln' : '';
+    var meta = [$('#noRM').val() ? 'RM ' + $('#noRM').val() : '', usia, $('#poli2').val(), $('#dokterN').val()];
+    $('#bandNama').text(nama);
+    $('#bandMeta').text(meta.filter(function (v) { return $.trim(v || '') !== ''; }).join(' · '));
+    var alergi = $.trim($('#alergi').val() || '');
+    $('#bandAlergi').text(alergi ? 'Alergi: ' + alergi : 'Tidak ada alergi tercatat').toggleClass('ada', !!alergi);
 }
 
 function getNoTrans() {

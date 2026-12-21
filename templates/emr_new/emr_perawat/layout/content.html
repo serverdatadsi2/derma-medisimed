@@ -1,377 +1,391 @@
-<div class="row quick-button">
-    <!-- class="col-md-8 card sticky" -->
-    <div class="col-md-8 card" style="padding: 10px 0px;padding-bottom: 0px; background-color : white">
-        <div class="ibox-title" style="
-                    background: #005662;
-                    color: #fff;
-                    border-style: none !important;box-shadow: 10px 10px 5px 0 rgba(0, 0, 0, .75)
-                    ">
-            <h3> Catatan Perkembangan Pasien Terintegrasi (CPPT)</h3>
-        </div>
-        <div class="panel-body" id='white-clr'
-            style="background: #336c61  !important;padding-bottom: 0px;  font-weight:bold;">
-            <div class="row">
-                <div class="col-md-7">
-                    <div class="row">
-                        <label class="col-md-2  control-label">No.Bukti</label>
-                        <div class="col-md-4">
-                            <input type="text" readonly name="noTrans" id="noTrans" class="form-control input-md"
-                                disabled />
-                        </div>
-                        <label class="col-md-2  control-label">No.CPPT</label>
-                        <div class="col-md-4">
-                            <input type="text" readonly name="no_transaksi_cppt" id="no_transaksi_cppt"
-                                class="form-control input-md" disabled />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <label class="col-md-2 control-label">No.RM</label>
-                        <div class="col-md-3">
-                            <input type="text" readonly class="form-control input-md" id="noRM" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label>Nama </label>
-                        </div>
-                        <div class="col-md-6">
-                            <input type="text" readonly class="form-control input-md" id="namaPasien" required>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="row">
-                        <label class="col-md-4 fz-11 control-label">Tgl.Periksa</label>
-                        <div class="col-md-5">
-                            <input type="text" readonly name="tglfaktur" id="tglfaktur" class="form-control input-md"
-                                required />
-                        </div>
-                        <div class="col-md-3">
-                            <input type="text" readonly class="form-control input-md" id="antrianbpjs" required>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <label class="col-md-2 fz-11 control-label"
-                            style="padding-left: 0px;padding-right: 0px;">Tgl.Lahir</label>
-                        <div class="col-md-3" style="padding-left: 0px;padding-right: 0px;">
-                            <input type="date" readonly name="tgllahir" id="tgllahir" class="form-control input-md"
-                                required />
-                        </div>
-                        <label class="col-md-2  control-label"
-                            style="padding-left: 0px;padding-right: 0px;">No.Hp</label>
-                        <div class="col-md-5" style="padding-left: 0px;padding-right: 0px;">
-                            <input type="text" readonly name="no_telepon" id="no_telepon" class="form-control input-md"
-                                disabled />
-                        </div>
-                    </div>
-                </div>
+<style>
+    /* EMR perawat, tema rata: satu aksen biru, permukaan putih, garis tipis. Warna dasar dari dashboard/css/tema_rata.html */
+    .left-10 { margin-left: 10px; }
+    .emr-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* band atas: judul + ringkasan pasien terpilih */
+    .emr-band {
+        background: #0077b6;
+        color: #ffffff;
+        padding: 12px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 24px;
+    }
+    .emr-band-judul { font-size: 0.85rem; font-weight: 600; opacity: .85; margin: 0; white-space: nowrap; }
+    .emr-band-pasien { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; }
+    .emr-band-nama { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+    .emr-band-meta { font-size: 0.85rem; opacity: .9; }
+    .emr-band-kosong { font-size: 0.9rem; opacity: .85; }
+    .emr-band-alergi {
+        font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    }
+    .emr-band-alergi.ada { background: #fee2e2; color: #991b1b; }
+
+    .emr-section {
+        background: #ffffff;
+        color: #0f172a;
+        padding: 1rem 1.25rem !important;
+    }
+    .emr-label {
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        margin-bottom: 0;
+        line-height: 1.2;
+    }
+    .emr-input,
+    .emr-input:focus,
+    .emr-textarea {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 0.82rem;
+        padding: 0.3rem 0.55rem;
+        box-shadow: none;
+        height: calc(1.6em + 0.4rem);
+        line-height: 1.4;
+    }
+    .emr-input:focus,
+    .emr-textarea:focus {
+        border-color: #0077b6;
+        box-shadow: 0 0 0 0.2rem rgba(0, 119, 182, 0.15);
+    }
+    /* data pasien yang hanya dibaca tampil sebagai teks di latar abu tipis, bukan kotak isian kosong */
+    .emr-input[readonly],
+    .emr-textarea[readonly] {
+        background-color: #f1f5f9;
+        border-color: transparent;
+        font-weight: 600;
+    }
+    .emr-textarea {
+        min-height: 2.4rem;
+        resize: vertical;
+        padding-top: 0.35rem;
+    }
+    .emr-section hr {
+        border-top: 1px solid #e2e8f0;
+        margin: 0.9rem 0;
+    }
+    .emr-highlight {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        padding: 0.5rem 1rem;
+    }
+    .emr-highlight .emr-label { color: #b91c1c; }
+    .emr-alergi { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .emr-alergi .emr-input { flex: 1 1 16rem; min-width: 0; }
+    .emr-section .row { align-items: center; margin-bottom: 0.25rem; }
+    .emr-section .row.mb-2 { margin-bottom: 0.25rem !important; }
+    .emr-section .row:last-child { margin-bottom: 0; }
+    .emr-status-input { max-width: 4.2rem; }
+    .emr-checkbox { display: flex; align-items: center; gap: 0.25rem; padding-left: 0.15rem; }
+
+    /* kartu identitas: tiga kolom, label kecil di atas nilai; kotak readonly tampil sebagai teks */
+    .emr-identitas { margin: 0 -8px; align-items: stretch !important; }
+    .emr-kolom { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); align-content: start; gap: 8px 12px; padding: 0 12px 4px; }
+    .emr-kolom + .emr-kolom { border-left: 1px solid #e2e8f0; }
+    .emr-kolom-judul { grid-column: 1 / -1; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0077b6; margin: 0; }
+    .emr-field { min-width: 0; }
+    .emr-field-lebar { grid-column: 1 / -1; }
+    /* No. BPJS dan No. Kunjungan ikut grid kolom saat ditampilkan JS (.show()/.hide()) */
+    .emr-field-grup:not([style*="none"]) { display: contents !important; }
+    .emr-field > label, .emr-field-label { display: block; font-size: 0.72rem; font-weight: 600; color: #64748b; margin: 0 0 1px; }
+    .emr-identitas .emr-input[readonly], .emr-identitas .emr-textarea[readonly] {
+        background: transparent; border: 0; padding: 0; height: auto; min-height: 0;
+        font-size: 0.9rem; font-weight: 600; color: #0f172a; box-shadow: none; resize: none;
+        text-overflow: ellipsis;
+    }
+    /* tanggal lahir: tanpa ikon kalender dan jarak dalam, sejajar dengan nilai lain */
+    .emr-identitas input[type="date"][readonly]::-webkit-calendar-picker-indicator { display: none; }
+    .emr-identitas input[type="date"][readonly]::-webkit-datetime-edit,
+    .emr-identitas input[type="date"][readonly]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+    .emr-perawat-page .emr-identitas .emr-input[readonly]:focus,
+    .emr-perawat-page .emr-identitas .emr-textarea[readonly]:focus { box-shadow: none; outline: 2px solid rgba(0, 119, 182, .35); outline-offset: 2px; }
+    .emr-identitas .emr-input[readonly]::placeholder, .emr-identitas .emr-textarea[readonly]::placeholder { color: #94a3b8; font-weight: 400; }
+    .emr-identitas .emr-nilai-utama[readonly] { font-size: 1.05rem; font-weight: 700; }
+    .emr-pair { display: flex; gap: 6px; align-items: baseline; }
+    /* lebar kotak kode diatur JS lewat atribut size, sesuai panjang isinya */
+    .emr-identitas .emr-kode[readonly] { flex: 0 0 auto; width: auto; max-width: 7rem; color: #64748b; font-weight: 500; font-size: 0.8rem; }
+    .emr-nilai { display: block; font-size: 0.9rem; font-weight: 600; color: #0f172a; }
+    .emr-status { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; font-size: 0.82rem; color: #64748b; }
+    .emr-status { gap: 4px 16px; }
+    .emr-identitas .emr-mini[readonly] { display: inline-block; width: auto; text-align: left; }
+    .emr-status-cek { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: #0f172a; font-weight: 600; }
+    @media (max-width: 991.98px) {
+        .emr-kolom:nth-child(3) { border-left: 0; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    }
+    @media (max-width: 767.98px) {
+        .emr-kolom + .emr-kolom { border-left: 0; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    }
+
+    /* tab Kunjungan Pasien: kartu angka + daftar */
+    .kunj-statistik { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 10px; margin: 10px 0; }
+    .kunj-stat { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 10px; border: 1px solid transparent; }
+    .kunj-stat-angka { font-size: 1.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; min-width: 2.2ch; }
+    .kunj-stat-teks { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+    .kunj-stat-label { font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
+    .kunj-stat-sub { font-size: 0.72rem; opacity: .85; }
+    .kunj-bar { display: block; height: 5px; border-radius: 99px; background: rgba(15, 23, 42, .08); overflow: hidden; }
+    .kunj-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: currentColor; transition: width .4s ease; }
+    .kunj-stat-total   { background: #0077b6; color: #fff; }
+    .kunj-stat-belum   { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .kunj-stat-perawat { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .kunj-stat-dokter  { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+    @media (prefers-reduced-motion: reduce) { .kunj-bar i { transition: none; } }
+
+    /* pilihan radio tampil sebagai tombol segmen; input tetap ada untuk JS dan keyboard */
+    .kunj-seg-grup { gap: 6px; }
+    .kunj-seg-grup .kunj-grup-label { margin-right: 2px; }
+    .kunj-seg { position: relative; display: inline-flex !important; align-items: center; padding: 3px 12px; border: 1px solid #cbd5e1; border-radius: 99px; background: #fff; color: #334155; font-weight: 600 !important; font-size: 0.8rem; cursor: pointer; transition: background-color .15s ease; }
+    .kunj-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .kunj-seg:hover { background: #e6f1f8; }
+    .kunj-seg:has(input:checked) { background: #0077b6; border-color: #0077b6; color: #fff; }
+    .kunj-seg:has(input:focus-visible) { outline: 2px solid #0077b6; outline-offset: 2px; }
+    .kunj-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; }
+    .kunj-daftar { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+    .kunj-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 8px; font-size: 0.85rem; }
+    .kunj-grup, .kunj-antrean { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .kunj-grup label { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; cursor: pointer; }
+    .kunj-grup-label { color: #64748b; font-weight: 600; }
+    .kunj-antrean-btn { min-width: 3.5rem; font-weight: 700; padding: 2px 12px; border-radius: 99px; }
+    /* belum ada pasien dipilih: tombol tampak nonaktif */
+    .kunj-antrean-btn:empty { background: #fff !important; color: #94a3b8 !important; border-color: #cbd5e1 !important; }
+    .kunj-antrean-btn:empty::before { content: "–"; font-weight: 400; }
+    /* tombol di baris daftar: kecil supaya baris tetap pendek */
+    #gridPasienRJ .kunj-btn { padding: 1px 10px; font-size: 0.78rem; line-height: 1.4; margin: 0; }
+    #gridPasienRJ .dx-datagrid-rowsview td { vertical-align: middle; }
+    #gridPasienRJ .dx-datagrid-rowsview td.dx-command-edit { padding-top: 3px; padding-bottom: 3px; }
+    #gridPasienRJ .dx-datagrid-header-panel { padding: 0 0 6px; border-bottom: 0; }
+    /* lebar kartu tab = lebar kartu form di atasnya */
+    .quick-button > .col-md-12.card { padding: 8px 10px !important; }
+    .quick-button > .col-md-12.card > .tabs-container { padding: 0 !important; }
+    .kunj-daftar { padding: 8px !important; }
+    #gridPasienRJ { height: calc(100vh - 330px); min-height: 320px; max-height: 640px; }
+    .kunj-cari { margin-left: auto; width: 15rem; max-width: 100%; border-radius: 99px; padding-left: 12px; }
+    .kunj-segar { color: #94a3b8; font-size: 0.78rem; white-space: nowrap; }
+    .kunj-segar .values { font-variant-numeric: tabular-nums; }
+
+    /* baris menu di bawah band: ikon kecil + label, satu baris di layar lebar, membungkus di layar sempit */
+    .emr-menu { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #fff; }
+    .emr-menu-item {
+        display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+        min-width: 4.75rem; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px;
+        background: transparent; color: #0f172a; font-size: 0.78rem; font-weight: 600; line-height: 1.2;
+        cursor: pointer; text-decoration: none; transition: background-color .15s ease;
+    }
+    .emr-menu-item img { width: 30px; height: 30px; }
+    .emr-menu-item:hover, .emr-menu-item:focus-visible { background: #e6f1f8; color: #005f92; text-decoration: none; }
+    .emr-menu-item:focus-visible { outline: 2px solid #0077b6; outline-offset: 1px; }
+    .emr-menu-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+    .emr-menu-item[aria-disabled="true"]:hover { background: transparent; color: #0f172a; }
+    .emr-menu-keluar { margin-left: auto; }
+
+    /* filter daftar kunjungan */
+    .kunj-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 0.85rem; }
+    .kunj-filter .form-control { width: auto; flex: 0 1 9.5rem; min-width: 8.5rem; }
+    .kunj-filter #btnset { margin-left: auto; padding: 4px 18px; }
+    .kunj-filter .kunj-poli { flex-basis: 13rem; }
+
+    /* tab tidak pernah memaksa halaman melebar: baris tab bisa digeser */
+    /* tab bergaya garis bawah, sama dengan .ov-tab di Dashboard Farmasi e-management */
+    .emr-perawat-page .tabs-container > .nav-tabs {
+        display: flex; flex-wrap: nowrap; gap: 4px; padding: 0; margin: 0;
+        border-bottom: 1px solid #e2e8f0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    }
+    .emr-perawat-page .tabs-container > .nav-tabs::-webkit-scrollbar { display: none; }
+    .emr-perawat-page .tabs-container > .nav-tabs > li { flex: 0 0 auto; float: none; margin: 0 0 -1px; }
+    .emr-perawat-page .tabs-container > .nav-tabs > li > a {
+        min-height: 40px; padding: 8px 14px; margin: 0; white-space: nowrap;
+        font-size: 0.85rem; font-weight: 500; color: #64748b;
+        background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important;
+        border-radius: 6px 6px 0 0; box-shadow: none;
+    }
+    .emr-perawat-page .tabs-container > .nav-tabs > li > a:hover { color: #0f172a; background: rgba(0, 119, 182, .06) !important; }
+    /* hanya a.active: Bootstrap 4 memindahkan .active di <a>, li.active pertama tidak pernah dilepas */
+    .emr-perawat-page .tabs-container > .nav-tabs > li > a.active {
+        color: #0077b6; font-weight: 600; border-bottom-color: #0077b6 !important;
+    }
+    .emr-perawat-page .tabs-container > .nav-tabs > li > a:focus-visible { outline: 2px solid #0077b6; outline-offset: -2px; }
+
+    /* < 768px: semua label di atas kotaknya, jarak tepi lebih kecil */
+    @media (max-width: 767.98px) {
+        .emr-section { margin: 0.75rem !important; padding: 0.75rem !important; }
+        .emr-band { padding: 10px 14px; }
+        .emr-band-nama { font-size: 1.1rem; }
+        .emr-menu-item { min-width: 0; flex: 1 0 22%; }
+        .emr-menu-keluar { margin-left: 0; }
+        .kunj-filter .form-control { flex: 1 1 8rem; }
+    }
+</style>
+
+<div class="row quick-button emr-tema">
+    <div class="col-12 card emr-card" style="padding: 0; overflow: hidden;">
+
+        <!-- BAND ATAS: judul + pasien terpilih (diisi isiBandPasien di js/init.html) -->
+        <div class="emr-band">
+            <h1 class="emr-band-judul"><i class="fa fa-notes-medical mr-1"></i> CPPT · Catatan Perkembangan Pasien Terintegrasi</h1>
+            <div class="emr-band-pasien" aria-live="polite">
+                <span id="bandKosong" class="emr-band-kosong">Belum ada pasien dipilih. Pilih dari tab Kunjungan Pasien di bawah.</span>
+                <span id="bandNama" class="emr-band-nama d-none"></span>
+                <span id="bandMeta" class="emr-band-meta d-none"></span>
+                <span id="bandAlergi" class="emr-band-alergi d-none"></span>
             </div>
-            <div class="row">
-                <div class="col-md-7">
-                    <div class="row">
-                        <label class="col-md-2 control-label">Kel.Pasien</label>
-                        <div class="col-md-3">
-                            <input type="text" readonly class="form-control input-md" id="kelpas1" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label>Nama </label>
-                        </div>
-                        <div class="col-md-6">
-                            <input type="text" readonly class="form-control input-md" id="kelpas2" required>
+        </div>
+
+        <!-- BARIS MENU: id tombol tetap, handler di js/init.html, js/elab.html, js/getPasien.html, eresep/js/init.html -->
+        <nav class="emr-menu" aria-label="Menu pasien">
+            <button type="button" id="btnEntryResep" class="emr-menu-item"><img src="/static/img/emr/resep.png" alt=""><span>Resep</span></button>
+            <button type="button" id="btnLaborat" class="emr-menu-item"><img src="/static/img/emr/laboratory.png" alt=""><span>E-Lab</span></button>
+            <button type="button" id="btn_radio" class="emr-menu-item" aria-disabled="true" title="E-Rad: belum tersedia"><img src="/static/img/emr/radiologi.png" alt=""><span>E-Rad</span></button>
+            <button type="button" id="btn_rehabmedik" class="emr-menu-item" aria-disabled="true" title="Rehab: belum tersedia"><img src="/static/img/emr/rehabmedik.png" alt=""><span>Rehab</span></button>
+            <button type="button" id="btnRMenuLainnya" class="emr-menu-item" data-toggle="modal" data-target="#modalsMenu"><img src="/static/img/emr/surat_kontrol.png" alt=""><span>Surat</span></button>
+            <button type="button" id="btnFTW" class="emr-menu-item" data-toggle="modal" data-target="#modalsFTW"><img src="/static/img/emr/FTW.png" alt=""><span>FTW</span></button>
+            <button type="button" id="btnCetakRujuk" class="emr-menu-item"><img src="/static/img/mn_12.png" alt=""><span>Rujuk</span></button>
+            <button type="button" id="btn_riwayat" class="emr-menu-item"><img src="/static/img/emr/history.png" alt=""><span>I-Care</span></button>
+            <button type="button" id="btnFindPasien" class="emr-menu-item"><img src="/static/img/emr/cppt.png" alt=""><span>History</span></button>
+            <button type="button" id="btn_cetak_cppt" class="emr-menu-item"><img src="/static/img/emr/print.png" alt=""><span>Cetak</span></button>
+            <a href="/" class="emr-menu-item emr-menu-keluar"><img src="/static/img/emr/exit.png" alt=""><span>Keluar</span></a>
+        </nav>
+
+        <!-- BODY -->
+        <div class="panel-body emr-section mx-3 mb-3 mt-2">
+
+            <!-- KARTU IDENTITAS: tiga kolom teks (label di atas nilai). Semua id tetap, karena JS mengisi dan membaca lewat .val() -->
+            <div class="row emr-identitas">
+                <section class="col-lg-4 col-md-6 emr-kolom" aria-labelledby="judulIdentitas">
+                    <h2 id="judulIdentitas" class="emr-kolom-judul">Identitas</h2>
+                    <div class="emr-field emr-field-lebar d-none">
+                        <label for="namaPasien">Nama</label>
+                        <input type="text" readonly id="namaPasien" class="form-control form-control-sm emr-input emr-nilai-utama" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <label for="noRM">No. RM</label>
+                        <input type="text" readonly id="noRM" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <label for="tgllahir">Tgl. Lahir</label>
+                        <input type="date" readonly id="tgllahir" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <span class="emr-field-label">Usia</span>
+                        <span id="usiaTeks" class="emr-nilai">–</span>
+                        <!-- kotak usia tetap ada untuk JS (sbar, ftw membaca #thn) -->
+                        <div class="d-none">
+                            <input type="text" readonly id="thn" class="form-control form-control-sm emr-input emr-mini" placeholder="–"> th
+                            <input type="text" readonly id="bln" class="form-control form-control-sm emr-input emr-mini" placeholder="–" aria-label="Usia bulan"> bln
+                            <input type="text" readonly id="hari" class="form-control form-control-sm emr-input emr-mini" placeholder="–" aria-label="Usia hari"> hr
                         </div>
                     </div>
-                    <div class="row">
-                        <label class="col-md-3 control-label">Alamat <br>Tinggal
-                        </label>
-                        <div class="col-md-9 " style="margin-left:-40px;">
-                            <textarea readonly rows="2" id='alamat1' name="alamat1" cols="60"
-                                class="form-control input-md" style="font-size: 11px;"></textarea>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <label class="col-md-2  control-label">Poliklinik</label>
-                        <div class="col-md-3" style="margin-right: inherit;">
-                            <input type="text" readonly name="poli1" id="poli1" class="form-control input-md"
-                                required />
-                        </div>
-                        <div class="col-md-7" style="margin-right: inherit;">
-                            <input type="text" readonly name="poli2" id="poli2" class="form-control input-md"
-                                required />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <label class="col-md-2  control-label">KD Dokter</label>
-                        <div class="col-md-3" style="margin-right: inherit;">
-                            <input type="text" readonly name="kdDokter" id="kdDokter" class="form-control input-md"
-                                required />
-                        </div>
-                        <div class="col-md-7" style="margin-right: inherit;">
-                            <input type="text" readonly name="dokterN" id="dokterN" class="form-control input-md"
-                                required />
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="row">
-                        <label class="col-md-4 control-label">Usia:Tahun</label>
-                        <div class="col-md-2">
-                            <input type="text" readonly class="form-control input-md" id="thn" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label>Bulan </label>
-                        </div>
-                        <div class="col-md-2">
-                            <input type="text" readonly class="form-control input-md" id="bln" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label>Hari </label>
-                        </div>
-                        <div class="col-md-2">
-                            <input type="text" readonly class="form-control input-md" id="hari" required>
-                        </div>
-                    </div>
-                    <div id="layout_PCARE_BPJS" style="display: none;">
-                        <div class="row">
-                            <label class="col-md-4 fz-11 control-label">No.BPJS</label>
-                            <div class="col-md-8">
-                                <input type="text" readonly name="noBPJS" id="noBPJS" class="form-control input-md"
-                                    required />
-                            </div>
-                        </div>
-                        <div class="row">
-                            <label class="col-md-4 fz-11 control-label">No.Kunjungan</label>
-                            <div class="col-md-8">
-                                <input type="text" readonly name="noKunjungan" id="noKunjungan"
-                                    class="form-control input-md" required />
-                            </div>
-                        </div>
-                        <div class="row">
-                            <label class="col-md-3">
-                                <input class="col-md-3" type="checkbox" id="inlineCheckboxaktif" value="1"
-                                    disabled="disabled">aktif
-                            </label>
-                            <label class="col-md-3">
-                                Prolanis
-                            </label>
-                            <input class="col-md-2" type="text" id="inlineCheckboxpstProl" class="form-control input-md"
-                                readonly="">
-                            <label class="col-md-2">
-                                PRB
-                            </label>
-                            <input class="col-md-2" type="text" id="inlineCheckboxPRB" class="form-control input-md"
-                                readonly="">
-                        </div>
+                    <div class="emr-field">
+                        <label for="no_telepon">No. HP</label>
+                        <input type="text" readonly id="no_telepon" class="form-control form-control-sm emr-input" placeholder="–">
                     </div>
                     {% if bridge_pcare == 1 %}
-                    <div class="row">
-                        <label class="col-md-4 fz-11 control-label">No.NIK</label>
-                        <div class="col-md-8">
-                            <input type="text" readonly name="noNIK" id="noNIK" class="form-control input-md"
-                                required />
-                        </div>
+                    <div class="emr-field">
+                        <label for="noNIK">No. NIK</label>
+                        <input type="text" readonly id="noNIK" class="form-control form-control-sm emr-input" placeholder="–">
                     </div>
                     {% endif %}
-                    <div class="row">
-                        <label class="col-md-4 fz-11 control-label">Pekerjaan</label>
-                        <div class="col-md-8" style="margin-top: 5px;">
-                            <input type="text" readonly name="namapekerjaan" id="namapekerjaan"
-                                class="form-control input-md" required />
+                    <div class="emr-field">
+                        <label for="namapekerjaan">Pekerjaan</label>
+                        <input type="text" readonly id="namapekerjaan" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field emr-field-lebar">
+                        <label for="alamat1">Alamat</label>
+                        <textarea readonly id="alamat1" rows="2" class="form-control form-control-sm emr-textarea" placeholder="–"></textarea>
+                    </div>
+                </section>
+
+                <section class="col-lg-4 col-md-6 emr-kolom" aria-labelledby="judulKunjungan">
+                    <h2 id="judulKunjungan" class="emr-kolom-judul">Kunjungan</h2>
+                    <div class="emr-field">
+                        <label for="noTrans">No. Bukti</label>
+                        <input type="text" readonly id="noTrans" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field emr-field-lebar">
+                        <label for="no_transaksi_cppt">No. CPPT</label>
+                        <input type="text" readonly id="no_transaksi_cppt" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <label for="tglfaktur">Tgl. Periksa</label>
+                        <input type="text" readonly id="tglfaktur" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <label for="antrianbpjs">Antrean BPJS</label>
+                        <input type="text" readonly id="antrianbpjs" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field emr-field-lebar">
+                        <label for="poli2">Poliklinik</label>
+                        <div class="emr-pair">
+                            <input type="text" readonly id="poli1" class="form-control form-control-sm emr-input emr-kode" placeholder="–" aria-label="Kode poliklinik">
+                            <input type="text" readonly id="poli2" class="form-control form-control-sm emr-input" placeholder="–">
                         </div>
                     </div>
-                </div>
+                    <div class="emr-field emr-field-lebar">
+                        <label for="dokterN">Dokter</label>
+                        <div class="emr-pair">
+                            <input type="text" readonly id="kdDokter" class="form-control form-control-sm emr-input emr-kode" placeholder="–" aria-label="Kode dokter">
+                            <input type="text" readonly id="dokterN" class="form-control form-control-sm emr-input" placeholder="–">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="col-lg-4 col-md-12 emr-kolom" aria-labelledby="judulPenjamin">
+                    <h2 id="judulPenjamin" class="emr-kolom-judul">Penjamin</h2>
+                    <div class="emr-field emr-field-lebar">
+                        <label for="kelpas2">Kel. Pasien</label>
+                        <div class="emr-pair">
+                            <input type="text" readonly id="kelpas1" class="form-control form-control-sm emr-input emr-kode" placeholder="–" aria-label="Kode kel. pasien">
+                            <input type="text" readonly id="kelpas2" class="form-control form-control-sm emr-input" placeholder="–">
+                        </div>
+                    </div>
+                    <div id="layout_PCARE_BPJS" class="emr-field-grup" style="display:none;">
+                    <div class="emr-field">
+                        <label for="noBPJS">No. BPJS</label>
+                        <input type="text" readonly id="noBPJS" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    <div class="emr-field">
+                        <label for="noKunjungan">No. Kunjungan</label>
+                        <input type="text" readonly id="noKunjungan" class="form-control form-control-sm emr-input" placeholder="–">
+                    </div>
+                    </div>
+                    <div class="emr-field emr-field-lebar">
+                        <span class="emr-field-label">Status</span>
+                        <div class="emr-status">
+                            <label class="emr-status-cek mb-0"><input type="checkbox" id="inlineCheckboxaktif" value="1" disabled="disabled"> Aktif</label>
+                            <span>Prolanis <input class="form-control form-control-sm emr-input emr-mini" type="text" id="inlineCheckboxpstProl" readonly placeholder="–" aria-label="Prolanis"></span>
+                            <span>PRB <input class="form-control form-control-sm emr-input emr-mini" type="text" id="inlineCheckboxPRB" readonly placeholder="–" aria-label="PRB"></span>
+                        </div>
+                    </div>
+                </section>
             </div>
-            <div class="row" style="background: #1ab394 !important;padding-bottom: 0px;">
-                <label class="col-md-1  control-label">Alergi</label>
-                <div class="col-md-7" style="margin-right: inherit;">
-                    <input type="text" name="alergi" id="alergi" class="form-control input-md" required />
-                </div>
-                <div class="col-md-3">
-                    <button class="btn  btn-danger btn-xs" id="save_alergi">save Alergi
-                    </button>
-                </div>
+
+            <!-- ALERGI -->
+            <div class="emr-highlight emr-alergi mt-2 rounded">
+                <label for="alergi" class="emr-label mb-0 text-uppercase">Alergi</label>
+                <input type="text" id="alergi" class="form-control form-control-sm emr-input" placeholder="Contoh: amoksisilin, seafood. Kosongkan bila tidak ada.">
+                <button type="button" id="save_alergi" class="btn btn-sm btn-primary font-weight-bold">
+                    <i class="fa fa-save mr-1"></i> Simpan Alergi
+                </button>
             </div>
         </div>
     </div>
-    <!-- class="col-md-4 sticky" -->
-    <div class="col-md-4 "
-        style="margin-left: 0px;box-shadow: 10px 10px 5px 0 rgba(0, 0, 0, .75); background-color : white">
-        <div class="panel-body" style="background: rgb(120, 84, 84) !important;padding-left: 2px;padding-right: 2px;padding-top:
-                5px;padding-bottom: 5px;">
-            <div class="row" style="margin-left: 10px;margin-bottom: 10px;">
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a href="#" id="btnEntryResep">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/resep.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>RESEP &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btnLaborat">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/laboratory.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>E-Lab &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <div id="btn_radio">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/radiologi.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>E-Rad &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <div id="btn_rehabmedik">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/rehabmedik.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>E-Rad &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row" style="margin-left: 10px;margin-bottom: 10px;">
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btnRMenuLainnya" data-toggle="modal" data-target="#modalsMenu">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/surat_kontrol.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>Surat &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btnFTW" data-toggle="modal" data-target="#modalsFTW">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/FTW.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>RTW / FTW &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btnCetakRujuk">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/mn_12.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>Rujuk &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <div id="btn_riwayat">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/history.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>I-Care &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row" style="margin-left: 10px;">
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btnFindPasien">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/cppt.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>Historical &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a id="btn_cetak_cppt">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/print.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>Cetak CPPT&nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3" style="margin-left: 0px;">
-                    <a href="/">
-                        <div class="thumbnail ">
-                            <center>
-                                <img src="/static/img/emr/exit.png" alt="..." class="hight70">
-                                <div class="caption">
-                                    <p>EXIT &nbsp</p>
-                                </div>
-                            </center>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="panel-body"
-            style="background: white !important;padding-left: 2px;padding-right: 2px;padding-top: 5px;">
-            <div class="row" style="margin-left: 10px;">
-                <div class="col-md-4 ">
-                    <label>Tanggal Mulai</label>
-                    <input type="date" class="form-control input-md" id="tglAwal">
-                </div>
-                <div class="col-md-4 ">
-                    <label>Tanggal Akhir</label>
-                    <input type="date" class="form-control input-md" id="tglAkhir">
-                </div>
-                <div class="col-md-3 ">
-                    <label>&nbsp</label>
-                    <button id="btnset" type="button" class="btn btn-default "
-                        style="padding: 6px 12px;margin: 24px 0px 0px;margin-top: 15px;">Cari</button>
-                </div>
-            </div>
-            <div class="row" style="margin-left: 10px;">
-                <label class="col-md-2 fz-11">Shift</label>
-                <div class="col-md-8 form-inline">
-                    <label class="radio-inline fz-11" style="margin-right: 5px;margin-left: 5px;">
-                        <input type="radio" name="sortShiftBy" value="0" checked="">Semua
-                    </label>
-                    <label class="radio-inline fz-11" style="margin-right: 5px;margin-left: 5px;">
-                        <input type="radio" name="sortShiftBy" value="P">Pagi
-                    </label>
-                    <label class="radio-inline fz-11" style="margin-right: 5px;margin-left: 5px;">
-                        <input type="radio" name="sortShiftBy" value="S">Siang
-                    </label>
-                </div>
-            </div>
-        </div>
-    </div>
+
+
+
+
     <div class="col-md-12 card" style="padding: 15px 20px;">
         <div class="tabs-container" style="padding: 5px 5px;">
             <ul class="nav nav-tabs" role="tablist">
-                <li class="active"><a class="nav-link active" data-toggle="tab" href="#tabKunjunganPasien">List
-                        KunjunganPasien</a></li>
+                <li class="active"><a class="nav-link active" data-toggle="tab" href="#tabKunjunganPasien">Kunjungan Pasien</a></li>
                 <li><a class="nav-link " data-toggle="tab" href="#tabCPPT" aria-expanded="true"> CPPT</a></li>
                 <li><a class="nav-link " data-toggle="tab" href="#tabAssesmentPasien" aria-expanded="true">
                         Assesment</a>
@@ -397,63 +411,66 @@
             </ul>
             <div class="tab-content">
                 <div role="tabpanel" id="tabKunjunganPasien" class="tab-pane active">
-                    <div class="row">
-                        <div class="col-md-2 card">
-                            <div class="row" style="margin-left: 10px;">
-                                <div id="startValuesAndTargetExample">
-                                    <div class="values"></div>
-                                    <!-- <div class="progress_bar">.</div> -->
-                                </div>
-                                <label class="fz-11">Kunjungan Pasien Jumlah:</label> <label id="jumKunjunganPasien">0
-                                    Orang</label>
-                                <div id="chart"></div>
-                                <div class="row">
-                                    <div class="btn-custom" id="btnAntrian">
-                                        <span></span>
-                                    </div>
-                                </div>
-                                <div class="row" style="margin-top: 20px;">
-                                    <label class="col-md-7 control-label">Channel:</label>
-                                    <div class="col-md-5">
-                                        <div id="" class="">
-                                            <label class="radio-inline "><input type="radio" name="channel" value="1"
-                                                    checked="checked">1 </label>
-                                            <label class="radio-inline "><input type="radio" name="channel" value="2">2
-                                            </label>
-                                            <label class="radio-inline "><input type="radio" name="channel" value="3">3
-                                            </label>
-                                            <label class="radio-inline "><input type="radio" name="channel" value="4">4
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
+                    <!-- FILTER: dulu di panel kanan; id dan name tetap -->
+                    <div class="kunj-filter kunj-panel">
+                        <label for="tglAwal" class="kunj-grup-label mb-0"><i class="fa fa-calendar-alt mr-1" aria-hidden="true"></i>Tanggal</label>
+                        <input type="date" class="form-control form-control-sm" id="tglAwal">
+                        <span class="kunj-grup-label">–</span>
+                        <input type="date" class="form-control form-control-sm" id="tglAkhir" aria-label="Sampai tanggal">
+                        <span class="kunj-grup kunj-seg-grup" role="radiogroup" aria-label="Shift">
+                            <span class="kunj-grup-label">Shift</span>
+                            <label class="mb-0 kunj-seg"><input type="radio" name="sortShiftBy" value="0" checked> Semua</label>
+                            <label class="mb-0 kunj-seg"><input type="radio" name="sortShiftBy" value="P"> Pagi</label>
+                            <label class="mb-0 kunj-seg"><input type="radio" name="sortShiftBy" value="S"> Siang</label>
+                        </span>
+                        <button type="button" id="btnset" class="btn btn-primary btn-sm"><i class="fa fa-search" aria-hidden="true"></i> Cari</button>
+                    </div>
+                    <!-- KARTU ANGKA: diisi setChart() di js/init.html -->
+                    <div class="kunj-statistik" aria-live="polite">
+                        <div class="kunj-stat kunj-stat-total">
+                            <span id="statTotal" class="kunj-stat-angka">–</span>
+                            <span class="kunj-stat-teks"><span class="kunj-stat-label">Total kunjungan</span><span class="kunj-stat-sub">pasien di tanggal terpilih</span></span>
+                        </div>
+                        <div class="kunj-stat kunj-stat-belum">
+                            <span id="statBelum" class="kunj-stat-angka">–</span>
+                            <span class="kunj-stat-teks"><span class="kunj-stat-label">Belum diperiksa</span><span class="kunj-bar" aria-hidden="true"><i id="barBelum"></i></span></span>
+                        </div>
+                        <div class="kunj-stat kunj-stat-perawat">
+                            <span id="statPerawat" class="kunj-stat-angka">–</span>
+                            <span class="kunj-stat-teks"><span class="kunj-stat-label">Sudah diperiksa perawat</span><span class="kunj-bar" aria-hidden="true"><i id="barPerawat"></i></span></span>
+                        </div>
+                        <div class="kunj-stat kunj-stat-dokter">
+                            <span id="statDokter" class="kunj-stat-angka">–</span>
+                            <span class="kunj-stat-teks"><span class="kunj-stat-label">Sudah diperiksa dokter</span><span class="kunj-bar" aria-hidden="true"><i id="barDokter"></i></span></span>
+                        </div>
+                    </div>
+
+                    <!-- DAFTAR KUNJUNGAN -->
+                    <div class="kunj-daftar">
+                        <div class="kunj-toolbar">
+                            <div class="kunj-grup kunj-seg-grup" role="radiogroup" aria-label="Kelompokkan daftar berdasarkan">
+                                <span class="kunj-grup-label">Kelompokkan</span>
+                                <label class="mb-0 kunj-seg"><input type="radio" name="sortBy" id="sortBy1" value="0" checked> Poliklinik</label>
+                                <label class="mb-0 kunj-seg"><input type="radio" name="sortBy" id="sortBy2" value="1"> Dokter</label>
+                            </div>
+                            <div class="kunj-antrean">
+                                <span class="kunj-grup-label">Panggil antrean</span>
+                                <!-- isi tombol hanya kode antrean: JS membaca .html() dan outerText -->
+                                <button type="button" class="btn btn-sm btn-primary kunj-antrean-btn" id="btnAntrian" title="Panggil antrean pasien terpilih"></button>
+                                <span class="kunj-grup kunj-seg-grup" role="radiogroup" aria-label="Loket">
+                                    <span class="kunj-grup-label">Loket</span>
+                                    <label class="mb-0 kunj-seg"><input type="radio" name="channel" value="1" checked> 1</label>
+                                    <label class="mb-0 kunj-seg"><input type="radio" name="channel" value="2"> 2</label>
+                                    <label class="mb-0 kunj-seg"><input type="radio" name="channel" value="3"> 3</label>
+                                    <label class="mb-0 kunj-seg"><input type="radio" name="channel" value="4"> 4</label>
+                                </span>
+                            </div>
+                            <input type="search" id="cariKunjungan" class="form-control form-control-sm kunj-cari" placeholder="Cari nama, RM, No. BPJS…" aria-label="Cari di daftar kunjungan">
+                            <div class="kunj-segar" id="startValuesAndTargetExample" title="Daftar dimuat ulang otomatis">
+                                <i class="fa fa-sync-alt" aria-hidden="true"></i> Diperbarui <span class="values"></span> lalu
                             </div>
                         </div>
-                        <div class="col-md-10 card">
-                            <div class="row" style="margin-left: 10px;">
-                                <div class="col-md-6 form-inline">
-                                    <label class="col-md-4">Tampil Berdasarkan</label>
-                                    <label class="radio-inline fz-11" style="margin-right: 5px;margin-left: 5px;">
-                                        <input type="radio" name="sortBy" id="sortBy1" value="0" checked="">Poliklinik
-                                    </label>
-                                    <label class="radio-inline fz-11" style="margin-right: 5px;margin-left: 5px;">
-                                        <input type="radio" name="sortBy" id="sortBy2" value="1">Dokter
-                                    </label>
-                                </div>
-                                <div class="col-md-6 form-inline">
-                                    <center style="margin-bottom: 5px;">
-                                        <span class="dot-sudah-prw"></span> Pasien Sudah Di Periksa Perawat
-                                        &nbsp
-                                        <span class="dot-sudah"></span> Pasien Sudah Di Periksa Dokter
-                                    </center>
-                                </div>
-                                <div class="panel-body"
-                                    style="background: white !important;padding-left: 2px;padding-right: 2px;padding-top: 5px;">
-                                    <div id="gridPasienRJ" style="height: 350px;overflow-y: auto;">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div id="gridPasienRJ" class="grid-container"></div>
                     </div>
                 </div>
                 <div role="tabpanel" id="tabCPPT" class="tab-pane">
