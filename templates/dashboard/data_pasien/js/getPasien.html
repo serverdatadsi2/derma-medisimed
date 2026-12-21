@@ -94,6 +94,7 @@ function getDataPasien(e) {
                 $('#noAsuransi').val(datas[0].NO_ASURANSI);
                 $('#noKTP').val(datas[0].NO_PENGENAL);
                 $('#catatan').val(datas[0].CATATANMEDIK);
+                $('#prioritas').val(datas[0].PRIORITAS ? 1 : 0).trigger('change');
                 $('#member_id').html(datas[0].JENISPASIEN);
                 if ($('#idAsal_cabang').val() == '') {
                     $('#idAsal_cabang').val("{{request.session.kdCabang}}");

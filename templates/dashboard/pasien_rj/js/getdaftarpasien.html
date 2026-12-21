@@ -1,17 +1,30 @@
+var Jenis_daftar = 0
 $(document).ready(function () {
 
     $('#btn_cari_mutasi').click(function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        cariDaftarPasien()
+        if (Jenis_daftar == 0) {
+            cariDaftarPasien()
+        } else {
+            cariAppointmentPasien()
+        }
     })
 
     $("#mutasi_tanggal").change(function () {
-        cariDaftarPasien()
+        if (Jenis_daftar == 0) {
+            cariDaftarPasien()
+        } else {
+            cariAppointmentPasien()
+        }
     })
 
     $("#select_mutasi").change(function () {
-        cariDaftarPasien()
+        if (Jenis_daftar == 0) {
+            cariDaftarPasien()
+        } else {
+            cariAppointmentPasien()
+        }
     })
 
 
@@ -81,6 +94,98 @@ function cariDaftarPasien() {
             {
                 dataField: "TANGGAL",
                 caption: "Tanggal",
+            },
+        ],
+        onRowClick: function (e) {
+            $("#idPasien").val(e.data.KPKD_PASIEN);
+            $("#no_transaksi").val(e.data.KPNO_TRANSAKSI);
+            $('#tgl_periksa').val(e.data.TANGGAL.substr(0, 10));
+            $("#idPoliklinik").val(e.data.KPKD_POLY);
+            $("#namaPoliklinik").val(e.data.FMPKLINIKN);
+            $("#far_kode_dokter").val(e.data.ID_DOKTER);
+            $("#far_nama_dokter").val(e.data.NAMA_DOKTER);
+            getDataPasien($("#idPasien").val());
+            $('#ModalDaftarRJ').modal('hide');
+            $('#nama_pasien').focus()
+        }
+    });
+}
+
+function cariAppointmentPasien() {
+    $("#DataDaftarPasien").dxDataGrid({
+        showBorders: true,
+        showRowLines: true,
+        columnAutoWidth: true,
+        showColumnLines: false,
+        hoverStateEnabled: true,
+        rowAlternationEnabled: true,
+        paging: {
+            pageSize: 1000
+        },
+        filterRow: {
+            visible: false
+        },
+        // searchPanel: {
+        //     visible: true
+        // },
+        dataSource: new DevExpress.data.DataSource({
+            load: function (e) {
+                var deferred = $.Deferred();
+                $.ajax({
+                    url: host + "/getAppoitmentPasien",
+                    method: "GET",
+                    data: {
+                        'tanggal': $('#mutasi_tanggal').val(),
+                        'tipe': $('#select_mutasi').val(),
+                        'no_bukti': $('#mutasi_bukti').val(),
+                        'pasien': $('#mutasi_pasien').val(),
+                        'nama_pasien': $('#mutasi_nama').val(),
+                        'idAsal_cabang': "{{request.session.kdCabang}}",
+                    },
+                    success: function (result) {
+                        deferred.resolve(result, {
+                            totalCount: result.length
+                        });
+                    }
+                });
+
+                return deferred.promise();
+            }
+        }),
+        selection: {
+            mode: "single"
+        },
+        columns: [
+
+            {
+                dataField: "NAMAPASIEN",
+                caption: "Nama Pasien",
+            },
+            {
+                dataField: "ALAMAT",
+                caption: "Alamat Pasien",
+            },
+            {
+                dataField: "FAPTELEPON",
+                caption: "Telepon",
+            },
+            {
+                dataField: "FAPTGLLAHIR",
+                caption: "Tanggal Lahir",
+                dataType: 'date',
+                width: 100,
+                format: 'dd/MM/yyyy',
+            },
+            {
+                dataField: "FAPNOTRANSAKSI",
+                caption: "No Transaksi",
+            },
+            {
+                dataField: "TANGGAL",
+                caption: "Tanggal",
+                dataType: 'date',
+                width: 100,
+                format: 'dd/MM/yyyy',
             },
         ],
         onRowClick: function (e) {

@@ -17,6 +17,7 @@ todays = today
 $(".today").val(today)
 
 $(document).ready(function () {
+    $('#prioritas').on('change', function () { $(this).removeClass('is-non is-prioritas').addClass(this.value == '1' ? 'is-prioritas' : 'is-non') }).trigger('change')
     $('#Findjenis').hide()
     $('#Findjenis2').hide()
 
@@ -160,6 +161,8 @@ $(document).ready(function () {
                         BAHASA: $("#idBahasa").val(),
                         SUKU: $("#idSuku").val(),
                         EMAIL: $("#email").val(),
+                        CATATANMEDIK: $("#catatan").val(),
+                        PRIORITAS: $("#prioritas").val(),
                         KD_RESELER: $("#idReseler").val(),
                         status_aud: status_aud,
                         "csrfmiddlewaretoken": $('[name=csrfmiddlewaretoken]').val(),
@@ -204,6 +207,8 @@ $(document).ready(function () {
                         BAHASA: $("#idBahasa").val(),
                         SUKU: $("#idSuku").val(),
                         EMAIL: $("#email").val(),
+                        CATATANMEDIK: $("#catatan").val(),
+                        PRIORITAS: $("#prioritas").val(),
                         KD_RESELER: $("#idReseler").val(),
                         status_aud: status_aud,
                         "csrfmiddlewaretoken": $('[name=csrfmiddlewaretoken]').val(),
@@ -228,8 +233,7 @@ $(document).ready(function () {
         cariPasien()
     })
     $("#menu_cetak").click(function () {
-        $('#dxGridModalCetakPasien').modal('show')
-        carilistPasien()
+        cetakExcelPasien()
     })
     $('#menu_keluar').click(function () {
         window.open('/', "_self");
@@ -239,124 +243,78 @@ $(document).ready(function () {
 
 })
 
-function carilistPasien() {
-    $("#DxGridDataCetakPasien").dxDataGrid({
-        showBorders: true,
-        showRowLines: true,
-        columnAutoWidth: true,
-        showColumnLines: false,
-        hoverStateEnabled: true,
-        rowAlternationEnabled: true,
-        paging: {
-            pageSize: 1000
-        },
-        export: {
-            enabled: true
-        },
-        grouping: {
-            autoExpandAll: true,
-        },
-        searchPanel: {
-            visible: true
-        },
-        groupPanel: {
-            visible: true
-        },
-        filterRow: {
-            visible: false
-        },
-        dataSource: new DevExpress.data.DataSource({
-            load: function (e) {
-                var deferred = $.Deferred();
-                $.ajax({
-                    url: host + "/getlistPasien",
-                    method: "GET",
-                    data: {},
-                    success: function (result) {
-                        deferred.resolve(result, {
-                            totalCount: result.length
-                        });
-                    },
-                    beforeSend: function () {
-                        $('#ModalLoading').modal('show');
-                        $('#loading_title').html('Proses Cetak..');
-                        $('#loading_text').html('Tunggu Sebentar');
-                    },
-                    complete: function () {
-                        $('#ModalLoading').modal('hide');
-                    },
-                });
+// Cetak langsung ke Excel dengan progres nyata: server mengirim data per 500 pasien.
+// 5% mulai, 10-60% sesuai jumlah pasien yang sudah diterima, 65% data lengkap, 85% grid siap, 95% ekspor, 100% modal ditutup.
+function cetakExcelPasien() {
+    var PAGE = 500, semua = [];
+    function tutup() { $('#ModalLoading').modal('hide'); }
+    function gagal() { tutup(); alert('Gagal mengambil data pasien'); }
+    $('#ModalLoading').modal('show');
+    $('#loading_title').html('Cetak Data Pasien');
+    $('#loading_text').html('Mengambil data pasien..');
+    setLoadingProgress(5);
 
-                return deferred.promise();
-            }
-        }),
-        selection: {
-            mode: "single"
-        },
-        columns: [{
-                dataField: "KD_PASIEN",
-                caption: "KODE PASIEN",
-                alignment: 'left',
-                allowEditing: true,
-                width: 120,
-                allowSorting: false
-            }, {
-                dataField: "NAMAPASIEN",
-                caption: "NAMA PASIEN",
-                alignment: 'left',
-                width: 170,
-                allowEditing: false
-            }, {
-                dataField: "ALAMAT",
-                caption: "ALAMAT",
-                alignment: 'left',
-                width: 270,
-                allowEditing: false
-            }, {
-                dataField: "NAMA_KELURAHAN",
-                caption: "KELURAHAN",
-                alignment: 'left',
-                width: 110,
-                allowEditing: false
-            }, {
-                dataField: "NAMA_KECAMATAN",
-                caption: "KECAMATAN",
-                alignment: 'left',
-                width: 110,
-                allowEditing: false
-            }, {
-                dataField: "NAMA_KABUPATEN",
-                caption: "KABUPATEN",
-                alignment: 'left',
-                width: 110,
-                allowEditing: false
-            }, {
-                dataField: "TELEPON",
-                caption: "TELEPON",
-                alignment: 'left',
-                width: 110,
-                allowEditing: false
-            }, {
-                dataField: "TGL_LAHIR",
-                caption: "TGL_LAHIR",
-                alignment: 'left',
-                dataType: 'date',
-                width: 100,
-                format: 'dd/MM/yyyy',
-                allowEditing: false
-            }, {
-                dataField: "KELAMIN",
-                caption: "KELAMIN",
-                alignment: 'left',
-                width: 110,
-                allowEditing: false
+    function ambil(offset, total) {
+        $.ajax({
+            url: host + "/getlistPasien",
+            method: "GET",
+            data: { offset: offset, limit: PAGE },
+            error: gagal,
+            success: function (res) {
+                semua = semua.concat(res.rows);
+                if (offset === 0) total = res.total;
+                var persen = total ? Math.min(semua.length / total, 1) : 1;
+                setLoadingProgress(10 + 50 * persen);
+                $('#loading_text').html('Mengambil data pasien.. ' + semua.length + ' / ' + total);
+                if (res.rows.length === PAGE && semua.length < total) {
+                    ambil(offset + PAGE, total);
+                } else {
+                    buatExcel(semua);
+                }
             },
-            {
-                dataField: "NAMA_KELUARGA",
-                caption: "Nama Keluarga",
-            },
-        ],
-    });
+        });
+    }
+
+    function buatExcel(result) {
+            setLoadingProgress(65);
+            $('#loading_text').html('Menyusun file Excel..');
+            $('#DxGridExportPasien').remove();
+            $('body').append('<div id="DxGridExportPasien" style="position:absolute;left:-99999px;width:1200px;"></div>');
+            var exported = false;
+            $("#DxGridExportPasien").dxDataGrid({
+                dataSource: result,
+                paging: { enabled: false },
+                export: { enabled: true, fileName: "DataPasien", allowExportSelectedData: false },
+                onContentReady: function (e) {
+                    if (exported) return;
+                    exported = true;
+                    setLoadingProgress(85);
+                    try {
+                        setLoadingProgress(95);
+                        e.component.exportToExcel(false);
+                    } finally {
+                        setTimeout(function () { tutup(); $('#DxGridExportPasien').remove(); }, 800);
+                    }
+                },
+                columns: [
+                    { dataField: "KD_PASIEN", caption: "KODE PASIEN" },
+                    { dataField: "NAMAPASIEN", caption: "NAMA PASIEN" },
+                    { dataField: "ALAMAT", caption: "ALAMAT" },
+                    { dataField: "NAMA_KELURAHAN", caption: "KELURAHAN" },
+                    { dataField: "NAMA_KECAMATAN", caption: "KECAMATAN" },
+                    { dataField: "NAMA_KABUPATEN", caption: "KABUPATEN" },
+                    { dataField: "TELEPON", caption: "TELEPON" },
+                    { dataField: "TGL_LAHIR", caption: "TGL LAHIR", dataType: "date", format: "dd/MM/yyyy" },
+                    { dataField: "KELAMIN", caption: "KELAMIN" },
+                    { dataField: "NAMA_AGAMA", caption: "AGAMA" },
+                    { dataField: "NAMA_PEKERJAAN", caption: "PEKERJAAN" },
+                    { dataField: "NAMA_KELUARGA", caption: "NAMA KELUARGA" },
+                    { dataField: "PRIORITAS", caption: "PRIORITAS", calculateCellValue: function (r) { return r.PRIORITAS ? "Prioritas" : "Non Prioritas"; } },
+                ],
+            });
+    }
+
+    ambil(0, 0);
 }
 
 function checkError() {
@@ -444,6 +402,7 @@ function Cleartext() {
     $('#idSuku').val('');
     $('#namaSuku').val('');
     $('#catatan').val('');
+    $('#prioritas').val('0').trigger('change');
     $('#member_id').html('');
 }
 
@@ -464,6 +423,8 @@ function Deathtext() {
     // $('#form .form-control').prop('readonly', true);
     setReadOnly('idPasien');
     setReadOnly('nama_pasien')
+    setReadOnly('catatan')
+    $('#prioritas').prop('disabled', true)
     setReadOnly('nama_keluarga')
 
     setReadOnly('idKelamin')
@@ -593,6 +554,8 @@ function Livetext() {
 
     btnEnable('wni')
     setUnReadOnly('email')
+    setUnReadOnly('catatan')
+    $('#prioritas').prop('disabled', false)
     setUnReadOnly('kode_Sumber')
     btnEnable('identitas')
     setReadOnly('noEKTP')

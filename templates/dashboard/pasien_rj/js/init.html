@@ -17,6 +17,7 @@ todays = today
 $(".today").val(today)
 
 $(document).ready(function () {
+    $('#prioritas').on('change', function () { $(this).removeClass('is-non is-prioritas').addClass(this.value == '1' ? 'is-prioritas' : 'is-non') }).trigger('change')
     $('#Findjenis').hide()
     $('#Findjenis2').hide()
 
@@ -191,6 +192,7 @@ $(document).ready(function () {
                         TGL_PERIKSA: $("#tgl_periksa").val(),
                         ID_POLIKLINIK: $("#idPoliklinik").val(),
                         ID_DOKTER: $("#far_kode_dokter").val(),
+                        PRIORITAS: $("#prioritas").val(),
                         NO_TRANSAKSI: $("#no_transaksi").val(),
                         status_aud: status_aud,
                         "csrfmiddlewaretoken": $('[name=csrfmiddlewaretoken]').val(),
@@ -256,6 +258,7 @@ $(document).ready(function () {
                         TGL_PERIKSA: $("#tgl_periksa").val(),
                         ID_POLIKLINIK: $("#idPoliklinik").val(),
                         ID_DOKTER: $("#far_kode_dokter").val(),
+                        PRIORITAS: $("#prioritas").val(),
                         NO_TRANSAKSI: $("#no_transaksi").val(),
                         status_aud: status_aud,
                         "csrfmiddlewaretoken": $('[name=csrfmiddlewaretoken]').val(),
@@ -281,8 +284,15 @@ $(document).ready(function () {
 
     $("#menu_find").click(function () {
         $('#ModalDaftarRJ').modal('show')
+        Jenis_daftar = 0
         cariDaftarPasien()
     })
+    $("#menu_appoitment").click(function () {
+        $('#ModalDaftarRJ').modal('show')
+        Jenis_daftar = 1
+        cariAppointmentPasien()
+    })
+
     $('#menu_keluar').click(function () {
         window.open('/', "_self");
     })
@@ -403,6 +413,7 @@ function Cleartext() {
     $('#namaPoliklinik').val('');
     $('#far_kode_dokter').val('');
     $('#far_nama_dokter').val('');
+    $('#prioritas').val('0').trigger('change');
 }
 
 function Deathtext() {

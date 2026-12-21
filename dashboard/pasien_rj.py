@@ -77,12 +77,13 @@ def AUD_PASIENRJ(request):
     NO_TRANSAKSI= request.POST['NO_TRANSAKSI']
     ID_POLIKLINIK = request.POST["ID_POLIKLINIK"]
     ID_DOKTER = request.POST["ID_DOKTER"]
+    PRIORITAS = "1" if request.POST.get("PRIORITAS") == "1" else "0"
 
     try:
-        q = "EXEC AUD_KUNJUNGAN_PASIEN  %s,%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s"
+        q = "EXEC AUD_KUNJUNGAN_PASIEN  %s,%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s"
         param = [KD_PASIEN, KD_KELURAHAN, KD_PENDIDIKAN,KD_PEKERJAAN, KD_PERUSAHAAN, NAMAPASIEN, TGL_LAHIR, GOL_DARAH, JENIS_KELAMIN, STATUS_MARITA, 
                 AGAMA,ALAMAT, TELEPON, KD_POS,NO_ASURANSI,NO_PENGENAL, Sumber_id,CATATANMEDIK, NAMA_KELUARGA, TEMPAT_LAHIR, BAHASA, SUKU, EMAIL, 
-                KD_RESELER, USERRS,TGL_PERIKSA,NO_TRANSAKSI,ID_POLIKLINIK,ID_DOKTER,KD_ASAL_CABANG,status_aud]
+                KD_RESELER, USERRS,TGL_PERIKSA,NO_TRANSAKSI,ID_POLIKLINIK,ID_DOKTER,KD_ASAL_CABANG,status_aud,PRIORITAS]
         # print (q % tuple(param))
         result = Globals().getDataSP(
             q, param,setIndex=2)
@@ -93,7 +94,7 @@ def AUD_PASIENRJ(request):
     except ValueError:
         print(q)
 
-def getDaftarPasien(request):
+def getAppoitmentPasien(request):
     no_bukti = '%'+request.GET['no_bukti']+'%'
     pasien = '%'+request.GET['pasien']+'%'
     nama_pasien = '%'+request.GET['nama_pasien']+'%'
@@ -102,12 +103,35 @@ def getDaftarPasien(request):
     idAsal_cabang= request.GET['idAsal_cabang']
 
     if(tipe == 'mutasi_by_bulan'):
-        q = "select top 100  a.KPKD_PASIEN,a.KD_RESELER,a.KPNO_TRANSAKSI,a.KD_CABANG ,b.NAMAPASIEN,b.ALAMAT, convert(varchar, KPTGL_PERIKSA, 23) as TANGGAL,a.KPKD_POLY,c.FMPKLINIKN,a.KPKD_DOKTER as ID_DOKTER,d.FMDDOKTERN as NAMA_DOKTER "
+        q = "select top 100  a.FAPNOTRANSAKSI,convert(varchar, FAPTGL_APPOITMENT, 23) as TANGGAL,a.FAPKETERANGAN as TEMPAT_LAHIR,a.FAPPASIEN_ID,a.FAPNAMAPASIEN as NAMAPASIEN,a.FAPALAMAT as ALAMAT,a.FAPTELEPON,a.FAPTGLLAHIR "
+        q +="from APPOINTMENT_PASIEN a where (FAPNOTRANSAKSI like %s) and (FAPTELEPON like %s) and "
+        q += "(FAPNAMAPASIEN like %s) and (YEAR(FAPTGL_APPOITMENT) = %s) and (MONTH(FAPTGL_APPOITMENT) = %s) and (a.CABANG = %s) "
+        result = Globals().getDataQuery(q, [no_bukti, pasien, nama_pasien, tanggal.year, tanggal.month,idAsal_cabang])
+    else:
+        q = "select top 100 a.FAPNOTRANSAKSI,convert(varchar, FAPTGL_APPOITMENT, 23) as TANGGAL,a.FAPKETERANGAN as TEMPAT_LAHIR,a.FAPPASIEN_ID,a.FAPNAMAPASIEN as NAMAPASIEN,a.FAPALAMAT as ALAMAT,a.FAPTELEPON,a.FAPTGLLAHIR "
+        q +="from APPOINTMENT_PASIEN a where (FAPNOTRANSAKSI like %s) and (FAPTELEPON like %s) and "
+        q += "(FAPNAMAPASIEN like %s) and (FAPTGL_APPOITMENT = %s  ) and (a.CABANG = %s) "
+        result = Globals().getDataQuery(q, [no_bukti, pasien, nama_pasien, tanggal,idAsal_cabang])
+
+
+    json_data = json.dumps(result, cls=DjangoJSONEncoder)
+    return HttpResponse(json_data, content_type="application/json")
+
+def getDaftarPasien (request):
+    no_bukti = '%'+request.GET['no_bukti']+'%'
+    pasien = '%'+request.GET['pasien']+'%'
+    nama_pasien = '%'+request.GET['nama_pasien']+'%'
+    tipe = request.GET['tipe']
+    tanggal = datetime.strptime(request.GET['tanggal'], "%Y-%m-%d")
+    idAsal_cabang= request.GET['idAsal_cabang']
+
+    if(tipe == 'mutasi_by_bulan'):
+        q = "select top 100  a.KPKD_PASIEN,a.KD_RESELER,a.KPNO_TRANSAKSI,a.KD_CABANG ,b.NAMAPASIEN,b.ALAMAT, convert(varchar, KPTGL_PERIKSA, 23) as TANGGAL,a.KPKD_POLY,c.FMPKLINIKN,a.KPKD_DOKTER as ID_DOKTER,b.PRIORITAS,d.FMDDOKTERN as NAMA_DOKTER "
         q +="from KUNJUNGANPASIEN a inner join PASIEN b on a.KPKD_PASIEN=b.KD_PASIEN inner join POLIKLINIK c on a.KPKD_POLY=c.FMPKLINIK_ID inner join DOKTER d on a.KPKD_DOKTER=d.FMDDOKTER_ID where (KPNO_TRANSAKSI like %s) and (KPKD_PASIEN like %s) and "
         q += "(NAMAPASIEN like %s) and (YEAR(KPTGL_PERIKSA) = %s) and (MONTH(KPTGL_PERIKSA) = %s) and (a.KD_CABANG = %s) "
         result = Globals().getDataQuery(q, [no_bukti, pasien, nama_pasien, tanggal.year, tanggal.month,idAsal_cabang])
     else:
-        q = "select top 100 a.KPKD_PASIEN,a.KD_RESELER,a.KPNO_TRANSAKSI,a.KD_CABANG ,b.NAMAPASIEN,b.ALAMAT, convert(varchar, KPTGL_PERIKSA, 23) as TANGGAL,a.KPKD_POLY,c.FMPKLINIKN,a.KPKD_DOKTER as ID_DOKTER,d.FMDDOKTERN as NAMA_DOKTER "
+        q = "select top 100 a.KPKD_PASIEN,a.KD_RESELER,a.KPNO_TRANSAKSI,a.KD_CABANG ,b.NAMAPASIEN,b.ALAMAT, convert(varchar, KPTGL_PERIKSA, 23) as TANGGAL,a.KPKD_POLY,c.FMPKLINIKN,a.KPKD_DOKTER as ID_DOKTER,b.PRIORITAS,d.FMDDOKTERN as NAMA_DOKTER "
         q +="from KUNJUNGANPASIEN a inner join PASIEN b on a.KPKD_PASIEN=b.KD_PASIEN inner join POLIKLINIK c on a.KPKD_POLY=c.FMPKLINIK_ID inner join DOKTER d on a.KPKD_DOKTER=d.FMDDOKTER_ID where (KPNO_TRANSAKSI like %s) and (KPKD_PASIEN like %s) and "
         q += "(NAMAPASIEN like %s) and (KPTGL_PERIKSA = %s  ) and (a.KD_CABANG = %s) "
         result = Globals().getDataQuery(q, [no_bukti, pasien, nama_pasien, tanggal,idAsal_cabang])

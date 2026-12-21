@@ -1,4 +1,4 @@
-<div class="wrapper wrapper-content animated fadeInRight p-1">
+<div class="wrapper wrapper-content animated fadeInRight p-1 pasien-rj">
 	<div class="col-md-12">
 		<div class="card">
 			<div class="card-header text-center h6 bg-danger font-bold text-white">
@@ -88,8 +88,10 @@
 												<label class="col-md-12 control-label" style="margin-left:10px;">Tempat
 													Lahir</label>
 												<div class="row">
-													<input id="tempat_lahir" name="tempat_lahir" type="text"
-														class="form-control input-md ">
+													<div class="col-md-12">
+														<input id="tempat_lahir" name="tempat_lahir" type="text"
+															class="form-control input-md ">
+													</div>
 												</div>
 											</div>
 											<div class="form-group col-md-2">
@@ -412,16 +414,23 @@
 											style="background-color:#a89393;border-radius: 5px;padding-top:5px; border-bottom: 1px solid #ddd">
 											<label class="col-md-2 control-label" style="padding-top:5px">No.
 												Kunjungan</label>
-											<div class="col-md-3">
+											<div class="col-md-2">
 												<input id="no_transaksi" name="no_transaksi" type="text" readonly
 													style="padding-left: 0px;padding-right: 0px;"
 													class="form-control input-md ">
 											</div>
-											<label class="col-md-2 control-label"
+											<label class="col-md-1 control-label"
 												style="padding-top:5px">Catatan</label>
-											<div class="col-md-4">
+											<div class="col-md-3">
 												<input id="catatan" name="catatan" type="text"
 													class="form-control input-md ">
+											</div>
+											<label class="col-md-1 control-label" for="prioritas" style="padding-top:5px">Prioritas</label>
+											<div class="col-md-2">
+												<select id="prioritas" name="prioritas" class="form-control input-md">
+													<option value="0">Non Prioritas</option>
+													<option value="1">★ PRIORITAS</option>
+												</select>
 											</div>
 											<div class="col-md-1">
 												<label style="background:#ed55657a;padding-top:5px;"

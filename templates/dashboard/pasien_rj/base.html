@@ -6,6 +6,23 @@ Pendaftaran Pasien
 
 {% block head %}
 <style>
+  {% include 'dashboard/theme_pasien.html' %}
+  /* modal Data Pendaftaran Pasien */
+  #ModalDaftarRJ .modal-content { border:0; border-radius:20px; overflow:hidden; box-shadow:0 12px 40px rgba(10,50,160,.25); font-family:'Inter',sans-serif; }
+  #ModalDaftarRJ .modal-header { background:linear-gradient(120deg,#0a55ff 0%,#2f84ff 55%,#6cb8ff 100%); color:#fff; border:0; padding:14px 22px !important; }
+  #ModalDaftarRJ .modal-title { color:#fff; font-weight:600; }
+  #ModalDaftarRJ .modal-header .close { color:#fff; opacity:.9; text-shadow:none; }
+  #ModalDaftarRJ .modal-body { background:#f3f2ec; padding:18px 22px !important; }
+  #ModalDaftarRJ .form-control { height:36px; border:1px solid #e4e3dc; border-radius:10px; background:#fff; font-size:13px; }
+  #ModalDaftarRJ .form-control:focus { border-color:#2f84ff; box-shadow:0 0 0 3px rgba(47,132,255,.2); }
+  #ModalDaftarRJ #btn_cari_mutasi { height:36px; border:0; border-radius:10px; background:linear-gradient(120deg,#0a55ff,#4a96ff); }
+  #ModalDaftarRJ #DataDaftarPasien { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(20,30,60,.06); }
+  #ModalDaftarRJ .dx-datagrid-headers { background:#f7f6f1; color:#6b6f76; font-weight:600; }
+  #ModalDaftarRJ .modal-footer { border:0; background:#f3f2ec; }
+  #ModalDaftarRJ .modal-footer .btn { border-radius:999px; padding:6px 22px; font-weight:600; background:#e8efff; border:0; color:#0a62ff; }
+  #tempat_lahir { margin-left:12px; width:calc(100% - 12px); }
+  #btnFindPoly { margin-right:12px; }
+  .pasien-rj label.checkbox-inline[style*="ed55657a"] { background:#fdeaea !important; color:#b3261e; border-radius:999px; padding:5px 14px !important; font-weight:600; }
   .swal2-container {
   z-index: 1000006;
 }

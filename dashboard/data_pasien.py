@@ -260,7 +260,7 @@ def getPasien(request):
 def getDataPasien(request):
     kdpas = request.GET['PasienId']
     cabang_id = request.session['kdCabang']
-    q = "select  A.KD_PASIEN,NAMAPASIEN,ALAMAT,NAMA_KELUARGA, A.TELEPON,A.EMAIL,KD_POS,JENIS_KELAMIN,TEMPAT_LAHIR,TGL_LAHIR,CATATANMEDIK,isnull(JENISPASIEN,'Non Member') as JENISPASIEN , "
+    q = "select  A.KD_PASIEN,NAMAPASIEN,ALAMAT,NAMA_KELUARGA, A.TELEPON,A.EMAIL,A.PRIORITAS,KD_POS,JENIS_KELAMIN,TEMPAT_LAHIR,TGL_LAHIR,CATATANMEDIK,isnull(JENISPASIEN,'Non Member') as JENISPASIEN , "
     q += " A.KD_KELURAHAN,C.KELURAHAN AS NAMA_KELURAHAN,C.KD_KECAMATAN,C2.KECAMATAN AS NAMA_KECAMATAN, "
     q += " C2.KD_KABUPATEN,C3.KABUPATEN AS NAMA_KABUPATEN,C3.KD_PROPINSI,C4.PROPINSIN AS NAMA_PROPINSI, "
     q += " A.KETERANGAN,A.KD_RESELER,A.KD_ASAL_CABANG,M.NAMA_RESELER,N.PERUSAHAAN,A.KD_PERUSAHAAN,F.KELOMPOK_ID, "
@@ -292,7 +292,7 @@ def getDataPasien(request):
 
 def getlistPasien(request):
     cabang_id = request.session['kdCabang']
-    q = "select  A.KD_PASIEN,NAMAPASIEN,ALAMAT,NAMA_KELUARGA, A.TELEPON,A.EMAIL,KD_POS,JENIS_KELAMIN,TEMPAT_LAHIR,TGL_LAHIR, "
+    q = "select  A.KD_PASIEN,NAMAPASIEN,ALAMAT,NAMA_KELUARGA, A.TELEPON,A.EMAIL,A.PRIORITAS,KD_POS,JENIS_KELAMIN,TEMPAT_LAHIR,TGL_LAHIR, "
     q += " A.KD_KELURAHAN,C.KELURAHAN AS NAMA_KELURAHAN,C.KD_KECAMATAN,C2.KECAMATAN AS NAMA_KECAMATAN, "
     q += " C2.KD_KABUPATEN,C3.KABUPATEN AS NAMA_KABUPATEN,C3.KD_PROPINSI,C4.PROPINSIN AS NAMA_PROPINSI, "
     q += " A.KETERANGAN,A.KD_RESELER,A.KD_ASAL_CABANG,M.NAMA_RESELER,N.PERUSAHAAN,A.KD_PERUSAHAAN,F.KELOMPOK_ID, "
@@ -316,10 +316,24 @@ def getlistPasien(request):
     q += " LEFT JOIN RESELER as M ON A.KD_RESELER = M.KD_RESELER "
     q += " LEFT JOIN CABANG as N ON A.KD_ASAL_CABANG = N.CABANG_ID "
     q += " LEFT JOIN SUMBER as O ON A.KETERANGAN = O.SUMBER_ID "
-    q += " where KD_ASAL_CABANG = %s  order by KD_PASIEN "
-    # print (q)
-    result = Globals().getDataQuery(q,[cabang_id])
-    json_data = json.dumps(result, cls=DjangoJSONEncoder)
+    q += " where KD_ASAL_CABANG = %s "
+    if 'limit' not in request.GET:
+        result = Globals().getDataQuery(q + " order by KD_PASIEN ", [cabang_id])
+        return HttpResponse(json.dumps(result, cls=DjangoJSONEncoder), content_type="application/json")
+
+    # Bertahap: ?offset=0&limit=500 -> {"total": n (hanya saat offset 0), "rows": [...]}
+    try:
+        offset = max(int(request.GET.get('offset', 0)), 0)
+        limit = min(max(int(request.GET['limit']), 1), 2000)
+    except ValueError:
+        return HttpResponse('offset/limit harus angka', status=400)
+    # ROW_NUMBER (bukan OFFSET/FETCH) agar jalan di SQL Server lama
+    qp = q.replace('select ', 'select ROW_NUMBER() OVER (ORDER BY A.KD_PASIEN) AS RN, ', 1)
+    qp = "select * from (" + qp + ") t where RN > %s and RN <= %s order by RN"
+    out = {"rows": Globals().getDataQuery(qp, [cabang_id, offset, offset + limit])}
+    if offset == 0:
+        out["total"] = Globals().getDataQuery("select count(*) as TOTAL from PASIEN where KD_ASAL_CABANG = %s", [cabang_id])[0]["TOTAL"]
+    json_data = json.dumps(out, cls=DjangoJSONEncoder)
     return HttpResponse(json_data, content_type="application/json")
 
 def GUD_PASIEN(request):
@@ -345,17 +359,19 @@ def GUD_PASIEN(request):
     BAHASA = request.POST['BAHASA']
     SUKU = request.POST['SUKU']
     EMAIL = request.POST['EMAIL']
+    CATATANMEDIK = request.POST['CATATANMEDIK']
+    PRIORITAS = "1" if request.POST.get('PRIORITAS') == "1" else "0"
 
     KD_RESELER = request.POST['KD_RESELER']
     USERRS = request.session['user_id']
     status_aud = request.POST['status_aud']
 
     try:
-        q = "EXEC GUD_PASIEN  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s"
+        q = "EXEC GUD_PASIEN  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s"
         result = Globals().getDataSP(
             q, [KD_PASIEN, KD_KELURAHAN, KD_PENDIDIKAN,KD_PEKERJAAN, KD_PERUSAHAAN, NAMAPASIEN, TGL_LAHIR, GOL_DARAH, JENIS_KELAMIN, STATUS_MARITA, 
                 AGAMA,ALAMAT, TELEPON, KD_POS,NO_ASURANSI, KETERANGAN, NAMA_KELUARGA, TEMPAT_LAHIR, BAHASA, SUKU, EMAIL, 
-                KD_RESELER, USERRS,status_aud])
+                KD_RESELER, USERRS,status_aud, CATATANMEDIK, PRIORITAS])
         json_data = json.dumps(result, cls=DjangoJSONEncoder)
         
         return HttpResponse(json_data, content_type="application/json")

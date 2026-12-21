@@ -6,6 +6,7 @@ Data Pasien
 
 {% block head %}
 <style>
+  {% include 'dashboard/theme_pasien.html' %}
   .swal2-container {
   z-index: 1000006;
 }
@@ -39,7 +40,6 @@ Data Pasien
 {% csrf_token %} 
 
 {% include 'dashboard/data_pasien/dxgrid/dxGridModalPasien.html'%}
-{% include 'dashboard/data_pasien/dxgrid/dxGridModalCetakPasien.html'%}
 {% include 'dashboard/data_pasien/dxgrid/dxGridModalCustomer.html'%}
 {% include 'dashboard/data_pasien/dxgrid/dxGridModalKelcustomer.html'%}
 {% include 'dashboard/data_pasien/dxgrid/dxGridModalKelurahan.html'%}
