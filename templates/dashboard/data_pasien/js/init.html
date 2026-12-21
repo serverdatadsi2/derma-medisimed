@@ -243,10 +243,10 @@ $(document).ready(function () {
 
 })
 
-// Cetak langsung ke Excel dengan progres nyata: server mengirim data per 500 pasien.
+// Cetak langsung ke Excel dengan progres nyata: server mengirim data per 2000 pasien (keyset, berdasarkan KD_PASIEN terakhir).
 // 5% mulai, 10-60% sesuai jumlah pasien yang sudah diterima, 65% data lengkap, 85% grid siap, 95% ekspor, 100% modal ditutup.
 function cetakExcelPasien() {
-    var PAGE = 500, semua = [];
+    var PAGE = 2000, semua = [];
     function tutup() { $('#ModalLoading').modal('hide'); }
     function gagal() { tutup(); alert('Gagal mengambil data pasien'); }
     $('#ModalLoading').modal('show');
@@ -254,20 +254,20 @@ function cetakExcelPasien() {
     $('#loading_text').html('Mengambil data pasien..');
     setLoadingProgress(5);
 
-    function ambil(offset, total) {
+    function ambil(after, total) {
         $.ajax({
             url: host + "/getlistPasien",
             method: "GET",
-            data: { offset: offset, limit: PAGE },
+            data: { after: after, limit: PAGE },
             error: gagal,
             success: function (res) {
                 semua = semua.concat(res.rows);
-                if (offset === 0) total = res.total;
+                if (after === '') total = res.total;
                 var persen = total ? Math.min(semua.length / total, 1) : 1;
                 setLoadingProgress(10 + 50 * persen);
                 $('#loading_text').html('Mengambil data pasien.. ' + semua.length + ' / ' + total);
                 if (res.rows.length === PAGE && semua.length < total) {
-                    ambil(offset + PAGE, total);
+                    ambil(res.rows[res.rows.length - 1].KD_PASIEN, total);
                 } else {
                     buatExcel(semua);
                 }
@@ -283,7 +283,7 @@ function cetakExcelPasien() {
             var exported = false;
             $("#DxGridExportPasien").dxDataGrid({
                 dataSource: result,
-                paging: { enabled: false },
+                paging: { pageSize: 20 }, // ekspor tetap mengambil semua baris; halaman kecil agar grid tersembunyi cepat dirender
                 export: { enabled: true, fileName: "DataPasien", allowExportSelectedData: false },
                 onContentReady: function (e) {
                     if (exported) return;
@@ -314,7 +314,7 @@ function cetakExcelPasien() {
             });
     }
 
-    ambil(0, 0);
+    ambil('', 0);
 }
 
 function checkError() {

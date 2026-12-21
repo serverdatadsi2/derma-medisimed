@@ -321,17 +321,16 @@ def getlistPasien(request):
         result = Globals().getDataQuery(q + " order by KD_PASIEN ", [cabang_id])
         return HttpResponse(json.dumps(result, cls=DjangoJSONEncoder), content_type="application/json")
 
-    # Bertahap: ?offset=0&limit=500 -> {"total": n (hanya saat offset 0), "rows": [...]}
+    # Bertahap (keyset): ?after=<KD_PASIEN terakhir>&limit=2000 -> {"total": n (hanya halaman pertama), "rows": [...]}
+    # Memakai index KD_PASIEN, jadi tiap halaman murah (ROW_NUMBER/OFFSET mengurut ulang seluruh tabel tiap halaman).
     try:
-        offset = max(int(request.GET.get('offset', 0)), 0)
         limit = min(max(int(request.GET['limit']), 1), 2000)
     except ValueError:
-        return HttpResponse('offset/limit harus angka', status=400)
-    # ROW_NUMBER (bukan OFFSET/FETCH) agar jalan di SQL Server lama
-    qp = q.replace('select ', 'select ROW_NUMBER() OVER (ORDER BY A.KD_PASIEN) AS RN, ', 1)
-    qp = "select * from (" + qp + ") t where RN > %s and RN <= %s order by RN"
-    out = {"rows": Globals().getDataQuery(qp, [cabang_id, offset, offset + limit])}
-    if offset == 0:
+        return HttpResponse('limit harus angka', status=400)
+    after = request.GET.get('after', '')
+    qp = q.replace('select ', 'select top %d ' % limit, 1) + " and A.KD_PASIEN > %s order by A.KD_PASIEN"
+    out = {"rows": Globals().getDataQuery(qp, [cabang_id, after])}
+    if after == '':
         out["total"] = Globals().getDataQuery("select count(*) as TOTAL from PASIEN where KD_ASAL_CABANG = %s", [cabang_id])[0]["TOTAL"]
     json_data = json.dumps(out, cls=DjangoJSONEncoder)
     return HttpResponse(json_data, content_type="application/json")

@@ -26,3 +26,28 @@
   .pasien-rj .card-header .well { border-radius:999px !important; background:rgba(255,255,255,.16) !important; border:0 !important; }
   .pasien-rj .card-header #rm_terakhir { padding:2px 22px; letter-spacing:3px; }
   .pasien-rj .card-header #member_id { font-size:18px !important; white-space:nowrap; text-transform:uppercase; letter-spacing:1px; color:#e4f76a; }
+  /* kotak nomor RM / member di dalam form (Data Pasien) dan latar abu tab Kunjungan */
+  .pasien-rj .card-body .well { background:#f3f2ec !important; border:0 !important; border-radius:999px !important; box-shadow:none; }
+  .pasien-rj .card-body #rm_terakhir { font-size:22px !important; letter-spacing:2px; color:#16181d; }
+  .pasien-rj .card-body .well:has(#member_id) { background:#e3efff !important; }
+  .pasien-rj .card-body #member_id { font-size:18px !important; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; color:#0a62ff; }
+  .pasien-rj [style*="#69717b7a"] { background:#fff !important; border-radius:16px; box-shadow:0 1px 3px rgba(20,30,60,.06); }
+  /* semua modal di halaman (Poli, Dokter, Agama, dst.), kecuali modal loading yang punya gaya sendiri */
+  .modal:not(#ModalLoading) .modal-content { border:0; border-radius:20px; overflow:hidden; box-shadow:0 12px 40px rgba(10,50,160,.25); font-family:'Inter',sans-serif; }
+  .modal:not(#ModalLoading) .modal-header { background:linear-gradient(120deg,#0a55ff 0%,#2f84ff 55%,#6cb8ff 100%); color:#fff; border:0; padding:14px 22px !important; align-items:center; }
+  .modal:not(#ModalLoading) .modal-title { color:#fff; font-weight:600; letter-spacing:.2px; }
+  .modal:not(#ModalLoading) .modal-header .close { color:#fff; opacity:.9; text-shadow:none; background:rgba(255,255,255,.18); border-radius:50%; width:30px; height:30px; line-height:28px; padding:0; margin:0; }
+  .modal:not(#ModalLoading) .modal-header .close:hover { background:rgba(255,255,255,.32); opacity:1; }
+  .modal:not(#ModalLoading) .modal-body { background:#f3f2ec; padding:18px 22px !important; }
+  .modal:not(#ModalLoading) .form-control { height:36px; border:1px solid #e4e3dc; border-radius:10px; background:#fff; font-size:13px; }
+  .modal:not(#ModalLoading) .form-control:focus { border-color:#2f84ff; box-shadow:0 0 0 3px rgba(47,132,255,.2); }
+  .modal:not(#ModalLoading) .dx-datagrid { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(20,30,60,.06); }
+  .modal:not(#ModalLoading) .dx-datagrid-headers { background:#f7f6f1; color:#6b6f76; font-weight:600; }
+  .modal:not(#ModalLoading) .dx-datagrid .dx-row-alt > td { background:#faf9f5; }
+  .modal:not(#ModalLoading) .dx-datagrid .dx-data-row:hover > td { background:#e8efff !important; }
+  .modal:not(#ModalLoading) .dx-texteditor { border-radius:10px; }
+  .modal:not(#ModalLoading) .modal-footer { border:0; background:#f3f2ec; padding:10px 22px 18px; }
+  .modal:not(#ModalLoading) .modal-footer .btn { border:0; border-radius:999px; padding:6px 22px; font-weight:600; background:#eceae3; color:#4a4f57; }
+  .modal:not(#ModalLoading) .modal-footer .btn:hover { background:#e0ddd3; }
+  .modal:not(#ModalLoading) .modal-footer .btn-primary { background:linear-gradient(120deg,#0a55ff,#4a96ff); color:#fff; box-shadow:0 2px 8px rgba(10,85,255,.3); }
+  .modal:not(#ModalLoading) .modal-footer .btn-primary:hover { filter:brightness(1.08); background:linear-gradient(120deg,#0a55ff,#4a96ff); }
