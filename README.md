@@ -12,7 +12,7 @@
 `virtualenv\Scripts\activate`
 
 ### - Install Requirements
-`pip install django==2.2.19 pyodbc==4.0.30 django-mssql-backend-azure==2.9.2 python-dateutil simplejson pyreportjasper==1.0.2 requests pyOpenSSL pycryptodome cryptography pusher openpyxl python-dotenv bcrypt`
+`pip install django==2.2.19 pyodbc==4.0.30 django-mssql-backend-azure==2.9.2 python-dateutil simplejson pyreportjasper==1.0.2 requests pyOpenSSL pycryptodome cryptography pusher openpyxl python-dotenv bcrypt lzstring`
 
 ## UBUNTU
 
@@ -21,3 +21,4 @@ Salin `IMMODERMA/environment.ex.py` menjadi `IMMODERMA/environment.py`, lalu isi
 Jalankan aplikasi pada port 8002 dengan perintah berikut.
 
 `bash run_8002.sh`
+"# derma-medisimed" 
