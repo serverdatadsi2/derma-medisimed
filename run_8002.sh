@@ -12,9 +12,4 @@ elif [[ -f ".venv/bin/activate" ]]; then
     source ".venv/bin/activate"
 fi
 
-if [[ ! -f "IMMODERMA/environment.py" ]]; then
-    echo "IMMODERMA/environment.py belum tersedia. Salin IMMODERMA/environment.ex.py menjadi IMMODERMA/environment.py lalu isi DB_HOST dan DB_PASSWORD."
-    exit 1
-fi
-
 exec python3 manage.py runserver 0.0.0.0:8002

@@ -3,9 +3,25 @@ from .environment import env
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SECRET_KEY = 'e(hj*&lv%pce(8t234l6dv#!@7%k644_97v-bo^7b7r1y%2unv'
-DEBUG = True
-ALLOWED_HOSTS = ['*']
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or getattr(env, 'DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    raise RuntimeError('Set DJANGO_SECRET_KEY in the .env file')
+DEBUG = env.DEBUG
+ALLOWED_HOSTS = env.ALLOWED_HOSTS
+
+# Safe defaults for production.  Local HTTP development remains usable while
+# `DJANGO_DEBUG=1`; setting it to 0 enables the HTTPS-only cookie and redirect
+# controls below.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = 'DENY'
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -48,18 +64,8 @@ WSGI_APPLICATION = 'IMMODERMA.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': getattr(env, 'DB_ENGINE', 'sql_server.pyodbc'),
+        'ENGINE': env.DB_ENGINE,
         'NAME': getattr(env, 'DB_NAME', ''),
-        'HOST': getattr(env, 'DB_HOST', ''),
-        'PORT': getattr( env,'PORT', '1433'),
-        'USER': getattr(env, 'USER', ''),
-        'PASSWORD': getattr(env, 'PASSWORD', ''),
-        'OPTIONS': getattr(env, 'OPTIONS' , {'driver': 'ODBC Driver 17 for SQL Server'}),
-    },
-
-    'antrian': {
-        'ENGINE': getattr(env, 'DB_ENGINE', 'sql_server.pyodbc'),
-        'NAME': getattr(env, 'DB_NAME_2', ''),
         'HOST': getattr(env, 'DB_HOST', ''),
         'PORT': getattr( env,'PORT', '1433'),
         'USER': getattr(env, 'USER', ''),
@@ -67,6 +73,17 @@ DATABASES = {
         'OPTIONS': getattr(env, 'OPTIONS' , {'driver': 'ODBC Driver 17 for SQL Server'}),
     }
 }
+
+if getattr(env, 'DB_NAME_2', ''):
+    DATABASES['antrian'] = {
+        'ENGINE': env.DB_ENGINE,
+        'NAME': env.DB_NAME_2,
+        'HOST': env.DB_HOST,
+        'PORT': env.PORT,
+        'USER': env.USER,
+        'PASSWORD': env.PASSWORD,
+        'OPTIONS': env.OPTIONS.copy(),
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -96,7 +113,15 @@ USE_TZ = True
 STATIC_URL = '/static/'
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.file'
-SESSION_COOKIE_NAME = 'Immoderma_Session_ID'
+# Keep this application's sessions separate from another Django instance that
+# may be running on the same host (for example the legacy app on port 8000).
+# Cookies are shared between ports, so a unique name prevents cross-app
+# logouts and stale/corrupt session files from being reused.
+SESSION_COOKIE_NAME = os.getenv('SESSION_COOKIE_NAME', 'DERMA9_SESSION_ID')
+SESSION_FILE_PATH = os.path.join(BASE_DIR, '.sessions')
+os.makedirs(SESSION_FILE_PATH, exist_ok=True)
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 STATICFILES_DIRS = (
     os.path.join(BASE_DIR, 'static'),
@@ -111,7 +136,11 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': 'DEBUG/'+datetime.today().strftime('%Y-%m-%d-%H-%M-%S')+'.log',
+            'filename': os.path.join(
+                BASE_DIR,
+                'DEBUG',
+                datetime.today().strftime('%Y-%m-%d-%H-%M-%S') + '.log',
+            ),
         },
     },
     'loggers': {
@@ -122,6 +151,6 @@ LOGGING = {
         },
     },
 }
-UPLOAD_PATH = 'static/excel/uploads/'
+UPLOAD_PATH = os.path.join(BASE_DIR, 'static', 'excel', 'uploads')
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10242880

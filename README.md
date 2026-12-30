@@ -14,9 +14,15 @@
 ### - Install Requirements
 `pip install django==2.2.19 pyodbc==4.0.30 django-mssql-backend-azure==2.9.2 python-dateutil simplejson pyreportjasper==1.0.2 requests pyOpenSSL pycryptodome cryptography pusher openpyxl python-dotenv bcrypt lzstring`
 
-## UBUNTU
+## CONFIGURASI DATABASE
 
-Salin `IMMODERMA/environment.ex.py` menjadi `IMMODERMA/environment.py`, lalu isi `DB_HOST`, `DB_USER`, `DB_PASSWORD`, dan `DB_NAME` bila diperlukan. Database default adalah `DERMA_9`.
+Salin `.env.example` menjadi `.env`, kemudian isi `DJANGO_SECRET_KEY` dan parameter SQL Server. File `.env` tidak boleh di-commit.
+
+Pada Windows, `DB_USER` dan `DB_PASSWORD` boleh kosong untuk Windows Authentication. Pastikan login Windows Anda memiliki akses `db_owner` pada database `derma9` dan ODBC Driver 17/18 sudah terpasang.
+
+Pada Ubuntu, gunakan SQL login (`DB_USER`, `DB_PASSWORD`) dan host/port TCP SQL Server.
+
+## UBUNTU
 
 Jalankan aplikasi pada port 8002 dengan perintah berikut.
 
