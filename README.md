@@ -22,3 +22,4 @@ Jalankan aplikasi pada port 8002 dengan perintah berikut.
 
 `bash run_8002.sh`
 "# derma-medisimed" 
+"# derma-medisimed" 
