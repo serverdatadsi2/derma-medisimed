@@ -4,10 +4,12 @@ import locale
 import datetime
 import simplejson
 from .environment import env
-from .settings import DATABASES
+from .settings import BASE_DIR, DATABASES
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, connections, ProgrammingError, DatabaseError
 from pyreportjasper import JasperPy
+
+JDBC_MODE = getattr(env, "JDBC_MODE", "WINDOWS" if os.name == "nt" else "LINUX")
 # from datetime import datetime as DTime
 # # bpjs
 # import requests
@@ -27,8 +29,8 @@ class Globals:
 		user = "_" + user + "_"
 
 		reportNameFile = output_filename + user + date
-		in_file = os.path.abspath(os.path.dirname(__name__)) + '/jrxml/'+input_filename
-		out_file = os.path.abspath(os.path.dirname(__name__)) + '/static/report/'+reportNameFile
+		in_file = os.path.join(BASE_DIR, "jrxml", input_filename)
+		out_file = os.path.join(BASE_DIR, "static", "report", reportNameFile)
 		
 		if db == '' :
 			db_profile = 'default'
@@ -41,10 +43,10 @@ class Globals:
 		database = DATABASES[db_profile]['NAME']
 		port = DATABASES[db_profile]['PORT']	
 
-		if getattr(env, 'JDBC_MODE', 'WINDOWS') == 'WINDOWS':
+		if JDBC_MODE == 'WINDOWS':
 			jdbc_driver = getattr(env, 'JDBC_DRIVER', 'com.microsoft.sqlserver.jdbc.SQLServerDriver')
 			jdbc_url = getattr(env, 'JDBC_URL', 'jdbc:sqlserver://'+host+':'+port+';databaseName='+database)
-			jdbc_dir = getattr(env, 'JDBC_DIR', os.path.abspath(os.path.dirname(__name__)) + '/jdbc')
+			jdbc_dir = getattr(env, 'JDBC_DIR', os.path.join(BASE_DIR, "jdbc"))
 
 			con = {
 				'driver': 'generic',
@@ -60,7 +62,7 @@ class Globals:
 		else:
 			jdbc_driver = getattr(env, 'JDBC_DRIVER', 'net.sourceforge.jtds.jdbc.Driver')
 			jdbc_url = getattr(env, 'JDBC_URL', 'jdbc:jtds:sqlserver://'+host+':'+port+'/'+database+';user='+username+';password='+password)
-			jdbc_dir = getattr(env, 'JDBC_DIR', os.path.abspath(os.path.dirname(__name__)) + '/jdbc')
+			jdbc_dir = getattr(env, 'JDBC_DIR', os.path.join(BASE_DIR, "jdbc"))
 
 			con = {
 				'driver': 'generic',
@@ -219,10 +221,10 @@ class Globals:
 		return separator
 
 	def create_log(self, file_name, folder, data, user):
-		if not os.path.exists(os.path.abspath(os.path.dirname(__name__)) + '/LOG/'+folder):
-			os.makedirs(os.path.abspath(os.path.dirname(__name__)) + '/LOG/'+folder)
+		if not os.path.exists(os.path.join(BASE_DIR, "LOG", folder)):
+			os.makedirs(os.path.join(BASE_DIR, "LOG", folder))
 
-		files = os.path.abspath(os.path.dirname(__name__)) + '/LOG/'+folder+'/'+file_name
+		files = os.path.join(BASE_DIR, "LOG", folder, file_name)
 		
 		if os.path.exists(files) == False:
 			f = open(files, "w+")
@@ -325,8 +327,8 @@ class Globals:
 			return False
 
 	def deleteFiles(self, folder = "/static/report/"):
-		root_path = os.path.abspath(os.path.dirname(__name__))
-		path = root_path + folder
+		root_path = BASE_DIR
+		path = os.path.join(root_path, folder.lstrip("/\\"))
 		today = datetime.datetime.today()
 
 		hari = (int(getattr(env, 'HAPUS_FILE_HARI', 30)) + 1)

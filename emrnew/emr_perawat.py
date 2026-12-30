@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.http import HttpResponse
 import json
 from django.core.serializers.json import DjangoJSONEncoder
+from django.conf import settings
 from urllib.parse import unquote
 from inspect import getmembers
 from pprint import pprint
@@ -13,6 +14,8 @@ import requests
 import os
 import datetime
 from datetime import *
+
+JDBC_MODE = getattr(env, "JDBC_MODE", "WINDOWS" if os.name == "nt" else "LINUX")
 
 
 def exit(request):
@@ -1852,12 +1855,10 @@ def printSuratKeteranganSehat(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_SuratKeteranganSehat.jrxml",
         "SuratKeteranganSehat_" + no_trans,
@@ -1878,12 +1879,10 @@ def printSuratRTW(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_SuratRTW.jrxml",
         "SuratRTW_" + no_trans,
@@ -1904,12 +1903,12 @@ def printSuratResumeMedis(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    # if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
+    # if JDBC_MODE == "WINDOWS":
     #     logo_url = os.path.abspath(
     #         os.path.dirname(__name__)
     #     ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
     # else:
-    #     logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+    #     logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/SuratResumeMedis.jrxml",
         "SuratRTW_" + no_trans,
@@ -1930,12 +1929,10 @@ def printSuratFTW(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_SuratRTW.jrxml",
         "SuratRTW_" + no_trans,
@@ -1958,16 +1955,12 @@ def printSuratKeteranganDokter(request):
     no_trans = Globals().input(request.GET, "no_transaksi")
     tglAwalcuti = Globals().input(request.GET, "tglAwalcuti")
     # tglAwalcuti = tglAwalcuti.strftime("%b %d, %Y")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
-        TTD_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["TTD"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
+        TTD_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["TTD"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
-        TTD_url = "static/img/logo/{}".format(cabang[0]["TTD"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
+        TTD_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["TTD"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_SuratKeteranganDokter.jrxml",
         "SuratKeteranganDokter_" + no_trans,
@@ -1992,12 +1985,10 @@ def printSuratRujukanDPP(request):
     user = Globals().input(request.GET, "user_id")
     no_trans = Globals().input(request.GET, "no_transaksi")
 
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     kdCabang = cabang[0]["CABANG_ID"]
     q = "SELECT MD.MRD_DIASTOLE,MD.MRD_SISTOLE,MD.MRDNO_TRANSAKSI,MD.MRDKD_DOKTER ,MD.MRDSOAPIKET,ISNULL(SRJ.FMSKETALERGI,'-') as FMSKETALERGI "
     q += " FROM MR_DIAGNOSA as MD LEFT JOIN SOAPI_RJ as SRJ ON MD.MRDNO_TRANSAKSI=SRJ.FMSBUKTI_ID"
@@ -2028,12 +2019,10 @@ def printSuratPenolakanTindakanKedokteran(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_Surat_FORMULIR_PENOLAKAN_TINDAKAN_KEDOKTERAN_INDUK.jrxml",
         "Surat_FORMULIR_PENOLAKAN_TINDAKAN_KEDOKTERAN_INDUK_" + no_trans,
@@ -2054,12 +2043,10 @@ def printSuratPersetujuanTindakanKedokteran(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_Surat_FORMULIR_PERSETUJUAN_TINDAKAN_KEDOKTERAN_INDUK.jrxml",
         "Surat_FORMULIR_PERSETUJUAN_TINDAKAN_KEDOKTERAN_INDUK_" + no_trans,
@@ -2080,12 +2067,10 @@ def printSuratKematianKlinik(request):
     cabang = Globals().getDataQuery(q, [kdCabang])
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
 
     pdf_file = Globals().generateReportDB(
         "EMR/Klinik_Surat_FORMULIR_SURAT_KEMATIAN.jrxml",
@@ -2171,16 +2156,16 @@ def printSuratRujukanPCAREBPJS(request):
         no_trans = Globals().input(request.GET, "no_transaksi")
         noRujukan = Globals().input(request.GET, "noRujukan")
         logo_url = (
-            os.path.abspath(os.path.dirname(__name__)) + "\static\img\logobpjs.png"
+            os.path.join(settings.BASE_DIR, "static", "img", "logobpjs.png")
         )
 
-        if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
+        if JDBC_MODE == "WINDOWS":
             logo_url = (
-                os.path.abspath(os.path.dirname(__name__)) + "\static\img\logobpjs.png"
+                os.path.join(settings.BASE_DIR, "static", "img", "logobpjs.png")
             )
         else:
             logo_url = (
-                os.path.abspath(os.path.dirname(__name__)) + "/static/img/logobpjs.png"
+                os.path.join(settings.BASE_DIR, "static", "img", "logobpjs.png")
             )
 
         fktp = "{} ({})".format(
@@ -2317,16 +2302,12 @@ def printCPPT(request):
     user = request.session["user_id"]
     no_trans = Globals().input(request.GET, "no_transaksi")
     Terapi=getEresepTxT(no_trans)
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        logo_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
-        TTD_url = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["TTD"])
+    if JDBC_MODE == "WINDOWS":
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
+        TTD_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["TTD"])
     else:
-        logo_url = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
-        TTD_url = "static/img/logo/{}".format(cabang[0]["TTD"])
+        logo_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
+        TTD_url = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["TTD"])
     pdf_file = Globals().generateReportDB(
         "EMR/_CetakCPPT_RJ.jrxml",
         "_CetakCPPT_RJ" + no_trans,
@@ -2473,12 +2454,10 @@ def printResepDokter(request):
     kdCabang = request.session["kdCabang"]
     q = "select * from CABANG WHERE CABANG_ID=%s "
     cabang = Globals().getDataQuery(q, [kdCabang])
-    if getattr(env, "JDBC_MODE", "WINDOWS") == "WINDOWS":
-        file_logo = os.path.abspath(
-            os.path.dirname(__name__)
-        ) + "\static\img\logo\{}".format(cabang[0]["logoKlinik"])
+    if JDBC_MODE == "WINDOWS":
+        file_logo = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     else:
-        file_logo = "static/img/logo/{}".format(cabang[0]["logoKlinik"])
+        file_logo = os.path.join(settings.BASE_DIR, "static", "img", "logo", cabang[0]["logoKlinik"])
     pdf_file = Globals().generateReportDB(
         report,
         report2,
